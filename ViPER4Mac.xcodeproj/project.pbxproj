@@ -110,38 +110,7 @@
 		7F4FBBB62F66D447002A6C68 /* PolesFilter.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F4FBB3B2F66D447002A6C68 /* PolesFilter.cpp */; };
 		7F4FBBB72F66D447002A6C68 /* DepthSurround.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F4FBB1D2F66D447002A6C68 /* DepthSurround.cpp */; };
 		7F4FBBB82F66D447002A6C68 /* Biquad.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F4FBB132F66D447002A6C68 /* Biquad.cpp */; };
-		7F4FBC3B2F66E33B002A6C68 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7F4FBC382F66E33B002A6C68 /* Assets.xcassets */; };
-		7F4FBC3C2F66E33B002A6C68 /* ViPER4MacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F4FBC362F66E33B002A6C68 /* ViPER4MacApp.swift */; };
-		7F4FBC4F2F66EB84002A6C68 /* ViPERDriver.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F4FBC4E2F66EB84002A6C68 /* ViPERDriver.cpp */; };
-		7FD060122F66F22D00DA4E0E /* Device.g.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F4FBE582F66EFD1002A6C68 /* Device.g.cpp */; };
-		7FD060132F66F22D00DA4E0E /* Storage.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F4FBE642F66EFD1002A6C68 /* Storage.cpp */; };
-		7FD060142F66F22D00DA4E0E /* Client.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F4FBE522F66EFD1002A6C68 /* Client.cpp */; };
-		7FD060152F66F22D00DA4E0E /* VolumeControl.g.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F4FBE722F66EFD1002A6C68 /* VolumeControl.g.cpp */; };
-		7FD060162F66F22D00DA4E0E /* Driver.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F4FBE5A2F66EFD1002A6C68 /* Driver.cpp */; };
-		7FD060172F66F22D00DA4E0E /* Object.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F4FBE5E2F66EFD1002A6C68 /* Object.cpp */; };
-		7FD060182F66F22D00DA4E0E /* Strings.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F4FBE692F66EFD1002A6C68 /* Strings.cpp */; };
-		7FD060192F66F22D00DA4E0E /* Uid.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F4FBE6E2F66EFD1002A6C68 /* Uid.cpp */; };
-		7FD0601A2F66F22D00DA4E0E /* Bridge.g.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F4FBE512F66EFD1002A6C68 /* Bridge.g.cpp */; };
-		7FD0601B2F66F22D00DA4E0E /* Object.g.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F4FBE602F66EFD1002A6C68 /* Object.g.cpp */; };
-		7FD0601C2F66F22D00DA4E0E /* Device.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F4FBE562F66EFD1002A6C68 /* Device.cpp */; };
-		7FD0601D2F66F22D00DA4E0E /* Convert.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F4FBE552F66EFD1002A6C68 /* Convert.cpp */; };
-		7FD0601E2F66F22D00DA4E0E /* MuteControl.g.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F4FBE5D2F66EFD1002A6C68 /* MuteControl.g.cpp */; };
-		7FD0601F2F66F22D00DA4E0E /* MuteControl.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F4FBE5B2F66EFD1002A6C68 /* MuteControl.cpp */; };
-		7FD060202F66F22D00DA4E0E /* VolumeCurve.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F4FBE742F66EFD1002A6C68 /* VolumeCurve.cpp */; };
-		7FD060212F66F22D00DA4E0E /* Stream.g.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F4FBE672F66EFD1002A6C68 /* Stream.g.cpp */; };
-		7FD060222F66F22D00DA4E0E /* Plugin.g.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F4FBE632F66EFD1002A6C68 /* Plugin.g.cpp */; };
-		7FD060232F66F22D00DA4E0E /* Strings.g.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F4FBE6A2F66EFD1002A6C68 /* Strings.g.cpp */; };
-		7FD060242F66F22D00DA4E0E /* VolumeControl.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F4FBE702F66EFD1002A6C68 /* VolumeControl.cpp */; };
-		7FD060252F66F22D00DA4E0E /* Plugin.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F4FBE612F66EFD1002A6C68 /* Plugin.cpp */; };
-		7FD060262F66F22D00DA4E0E /* Dispatcher.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F4FBE592F66EFD1002A6C68 /* Dispatcher.cpp */; };
-		7FD060272F66F22D00DA4E0E /* Stream.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F4FBE652F66EFD1002A6C68 /* Stream.cpp */; };
-		7FD060282F66F2AB00DA4E0E /* TPCircularBuffer.c in Sources */ = {isa = PBXBuildFile; fileRef = 7FD0600D2F66F11400DA4E0E /* TPCircularBuffer.c */; };
 		7FD060302F66F82000DA4E0E /* libViPERDSP.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 7F4FB9332F66D193002A6C68 /* libViPERDSP.a */; };
-		7FD060332F66FC9F00DA4E0E /* Tracer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F4FBE6B2F66EFD1002A6C68 /* Tracer.cpp */; };
-		7FD060372F66FE8E00DA4E0E /* ViPERBridge.mm in Sources */ = {isa = PBXBuildFile; fileRef = 7FD060362F66FE8E00DA4E0E /* ViPERBridge.mm */; };
-		7FD0603D2F670BC600DA4E0E /* AudioEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FD0603C2F670BC600DA4E0E /* AudioEngine.swift */; };
-		7FD060412F684E1F00DA4E0E /* FileLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FD060402F684E1F00DA4E0E /* FileLogger.swift */; };
-		7FD060432F6851EF00DA4E0E /* AudioOutputDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FD060422F6851EF00DA4E0E /* AudioOutputDetector.swift */; };
 		7FD060442F68550F00DA4E0E /* Bridge.json in Resources */ = {isa = PBXBuildFile; fileRef = 7F4FBE502F66EFD1002A6C68 /* Bridge.json */; };
 		7FD060452F68550F00DA4E0E /* Device.json in Resources */ = {isa = PBXBuildFile; fileRef = 7F4FBE572F66EFD1002A6C68 /* Device.json */; };
 		7FD060462F68550F00DA4E0E /* MuteControl.json in Resources */ = {isa = PBXBuildFile; fileRef = 7F4FBE5C2F66EFD1002A6C68 /* MuteControl.json */; };
@@ -149,13 +118,72 @@
 		7FD060482F68550F00DA4E0E /* Plugin.json in Resources */ = {isa = PBXBuildFile; fileRef = 7F4FBE622F66EFD1002A6C68 /* Plugin.json */; };
 		7FD060492F68550F00DA4E0E /* Stream.json in Resources */ = {isa = PBXBuildFile; fileRef = 7F4FBE662F66EFD1002A6C68 /* Stream.json */; };
 		7FD0604A2F68550F00DA4E0E /* VolumeControl.json in Resources */ = {isa = PBXBuildFile; fileRef = 7F4FBE712F66EFD1002A6C68 /* VolumeControl.json */; };
-		7FD0604E2F68566100DA4E0E /* ProfileFileManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FD0604D2F68566100DA4E0E /* ProfileFileManager.swift */; };
-		7FD060502F68577700DA4E0E /* SafeSubscript.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FD0604F2F68577700DA4E0E /* SafeSubscript.swift */; };
-		7FD060522F68579B00DA4E0E /* ViPERState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FD060512F68579B00DA4E0E /* ViPERState.swift */; };
-		7FD060622F69BA7B00DA4E0E /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FD060612F69BA7B00DA4E0E /* AppDelegate.swift */; };
-		7FD060652F69BA8100DA4E0E /* MainWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FD060642F69BA8100DA4E0E /* MainWindow.swift */; };
-		7FD060662F69BA8100DA4E0E /* EqGraphView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FD060632F69BA8100DA4E0E /* EqGraphView.swift */; };
-		7FD060852F6C3E3500DA4E0E /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 7FD060842F6C3E3500DA4E0E /* Localizable.xcstrings */; };
+		B0DB37E32FE5FED1001B8A4A /* ViPERDevice.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B0DB37D42FE5FE2E001B8A4A /* ViPERDevice.cpp */; };
+		B0DB37E42FE5FEDC001B8A4A /* ViPERDriverMain.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B0DB37D62FE5FE2E001B8A4A /* ViPERDriverMain.cpp */; };
+		B0DB37E62FE5FEEE001B8A4A /* ViPERIOHandler.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B0DB37DA2FE5FE2E001B8A4A /* ViPERIOHandler.cpp */; };
+		B0DB37E72FE5FEF0001B8A4A /* ViPERPlugin.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B0DB37DB2FE5FE2E001B8A4A /* ViPERPlugin.cpp */; };
+		B0DB37E82FE5FEFE001B8A4A /* AppLifecycleMonitor.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B0DB37C82FE5FE22001B8A4A /* AppLifecycleMonitor.cpp */; };
+		B0DB37E92FE5FF00001B8A4A /* LoopbackBuffer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B0DB37CA2FE5FE22001B8A4A /* LoopbackBuffer.cpp */; };
+		B0DB37EA2FE5FF02001B8A4A /* SharedRingWriter.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B0DB37CC2FE5FE22001B8A4A /* SharedRingWriter.cpp */; };
+		B0DB37EC2FE5FF03001B8A4A /* ViPERSharedRingAtomics.c in Sources */ = {isa = PBXBuildFile; fileRef = B0DB3AA12FE70001001B8A4A /* ViPERSharedRingAtomics.c */; };
+		B0DB37ED2FE5FF04001B8A4A /* ViPERSharedRingAtomics.c in Sources */ = {isa = PBXBuildFile; fileRef = B0DB3AA12FE70001001B8A4A /* ViPERSharedRingAtomics.c */; };
+		B0DB37EB2FE5FF1A001B8A4A /* DriverLogger.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B0DB37C42FE5FE11001B8A4A /* DriverLogger.cpp */; };
+		B0DB38482FE610E0001B8A4A /* libASPL.a in Frameworks */ = {isa = PBXBuildFile; fileRef = B0DB38472FE610E0001B8A4A /* libASPL.a */; };
+		B0DB384A2FE61391001B8A4A /* TPCircularBuffer.c in Sources */ = {isa = PBXBuildFile; fileRef = 7FD0600D2F66F11400DA4E0E /* TPCircularBuffer.c */; };
+		B0DB384C2FE613E0001B8A4A /* TPCircularBuffer+AudioBufferList.c in Sources */ = {isa = PBXBuildFile; fileRef = B0DB384B2FE613E0001B8A4A /* TPCircularBuffer+AudioBufferList.c */; };
+		B0DB39D42FE6256D001B8A4A /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39922FE6231C001B8A4A /* AppDelegate.swift */; };
+		B0DB39D52FE6256D001B8A4A /* StatusBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39932FE6231C001B8A4A /* StatusBarController.swift */; };
+		B0DB39D62FE6256D001B8A4A /* ViPER4MacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39942FE6231C001B8A4A /* ViPER4MacApp.swift */; };
+		B0DB39D72FE62575001B8A4A /* AudioEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39962FE6231C001B8A4A /* AudioEngine.swift */; };
+		B0DB39D82FE62575001B8A4A /* AudioEngine+DeviceChange.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39972FE6231C001B8A4A /* AudioEngine+DeviceChange.swift */; };
+		B0DB39D92FE62575001B8A4A /* AudioEngine+Devices.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39982FE6231C001B8A4A /* AudioEngine+Devices.swift */; };
+		B0DB39DA2FE62575001B8A4A /* AudioEngine+IO.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39992FE6231C001B8A4A /* AudioEngine+IO.swift */; };
+		B0DB39DB2FE62575001B8A4A /* AudioEngine+Volume.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB399A2FE6231C001B8A4A /* AudioEngine+Volume.swift */; };
+		B0DB39DC2FE62575001B8A4A /* AudioOutputDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB399B2FE6231C001B8A4A /* AudioOutputDetector.swift */; };
+		B0DB39E02FE6257B001B8A4A /* ViPER4Mac-Bridging-Header.h in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39A02FE6231C001B8A4A /* ViPER4Mac-Bridging-Header.h */; };
+		B0DB39E12FE6257B001B8A4A /* ViPERBridge.h in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39A12FE6231C001B8A4A /* ViPERBridge.h */; };
+		B0DB39E22FE6257B001B8A4A /* ViPERBridge.mm in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39A22FE6231C001B8A4A /* ViPERBridge.mm */; };
+		B0DB39E32FE62580001B8A4A /* DSPParam.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39A42FE6231C001B8A4A /* DSPParam.swift */; };
+		B0DB39E42FE62580001B8A4A /* ParameterScales.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39A52FE6231C001B8A4A /* ParameterScales.swift */; };
+		B0DB39E52FE62580001B8A4A /* ViPERDispatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39A62FE6231C001B8A4A /* ViPERDispatcher.swift */; };
+		B0DB39E62FE62586001B8A4A /* FXType.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39A82FE6231C001B8A4A /* FXType.swift */; };
+		B0DB39E72FE62586001B8A4A /* ModeState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39A92FE6231C001B8A4A /* ModeState.swift */; };
+		B0DB39E82FE62586001B8A4A /* Presets.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39AA2FE6231C001B8A4A /* Presets.swift */; };
+		B0DB39E92FE6258B001B8A4A /* ViPERState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39B02FE6231C001B8A4A /* ViPERState.swift */; };
+		B0DB39EA2FE6258B001B8A4A /* ViPERState+Bindings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39B12FE6231C001B8A4A /* ViPERState+Bindings.swift */; };
+		B0DB39EB2FE6258B001B8A4A /* ViPERState+ModeState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39B22FE6231C001B8A4A /* ViPERState+ModeState.swift */; };
+		B0DB39EC2FE6258B001B8A4A /* ViPERState+Persistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39B32FE6231C001B8A4A /* ViPERState+Persistence.swift */; };
+		B0DB3AA32FE70002001B8A4A /* ViPERState+Maintenance.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB3AA42FE70002001B8A4A /* ViPERState+Maintenance.swift */; };
+		B0DB3AA52FE70003001B8A4A /* ViPERState+DeviceProfiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB3AA62FE70003001B8A4A /* ViPERState+DeviceProfiles.swift */; };
+		B0DB3AA72FE70004001B8A4A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B0DB3AA82FE70004001B8A4A /* Assets.xcassets */; };
+		B0DB39ED2FE62591001B8A4A /* Checksums.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39AC2FE6231C001B8A4A /* Checksums.swift */; };
+		B0DB39EE2FE62591001B8A4A /* ProfileFileManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39AD2FE6231C001B8A4A /* ProfileFileManager.swift */; };
+		B0DB39EF2FE62591001B8A4A /* WavDecoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39AE2FE6231C001B8A4A /* WavDecoder.swift */; };
+		B0DB39F02FE6259F001B8A4A /* EditableValueLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39B52FE6231C001B8A4A /* EditableValueLabel.swift */; };
+		B0DB39F12FE6259F001B8A4A /* ParamSlider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39B62FE6231C001B8A4A /* ParamSlider.swift */; };
+		B0DB39F22FE6259F001B8A4A /* SectionHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39B72FE6231C001B8A4A /* SectionHeader.swift */; };
+		B0DB39F32FE6259F001B8A4A /* SliderParsing.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39B82FE6231C001B8A4A /* SliderParsing.swift */; };
+		B0DB39F42FE6259F001B8A4A /* SteppedSlider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39B92FE6231C001B8A4A /* SteppedSlider.swift */; };
+		B0DB39F52FE6259F001B8A4A /* ToggleRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39BA2FE6231C001B8A4A /* ToggleRow.swift */; };
+		B0DB39F62FE6259F001B8A4A /* EqCurveGraph.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39BC2FE6231C001B8A4A /* EqCurveGraph.swift */; };
+		B0DB39F72FE6259F001B8A4A /* EqEditWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39BD2FE6231C001B8A4A /* EqEditWindow.swift */; };
+		B0DB39F82FE6259F001B8A4A /* EqLabels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39BE2FE6231C001B8A4A /* EqLabels.swift */; };
+		B0DB39F92FE6259F001B8A4A /* EqPresets.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39BF2FE6231C001B8A4A /* EqPresets.swift */; };
+		B0DB39FA2FE6259F001B8A4A /* BassSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39C12FE6231C001B8A4A /* BassSections.swift */; };
+		B0DB39FB2FE6259F001B8A4A /* CompressorSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39C22FE6231C001B8A4A /* CompressorSection.swift */; };
+		B0DB39FC2FE6259F001B8A4A /* DynamicSystemSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39C32FE6231C001B8A4A /* DynamicSystemSection.swift */; };
+		B0DB39FD2FE6259F001B8A4A /* EQSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39C42FE6231C001B8A4A /* EQSection.swift */; };
+		B0DB39FE2FE6259F001B8A4A /* GainSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39C52FE6231C001B8A4A /* GainSections.swift */; };
+		B0DB39FF2FE6259F001B8A4A /* MiscSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39C62FE6231C001B8A4A /* MiscSections.swift */; };
+		B0DB3A002FE6259F001B8A4A /* OutputSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39C72FE6231C001B8A4A /* OutputSection.swift */; };
+		B0DB3A012FE6259F001B8A4A /* SurroundSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39C82FE6231C001B8A4A /* SurroundSections.swift */; };
+		B0DB3A022FE6259F001B8A4A /* DriverStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39CA2FE6231C001B8A4A /* DriverStatusView.swift */; };
+		B0DB3A032FE6259F001B8A4A /* PopoverContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39CB2FE6231C001B8A4A /* PopoverContentView.swift */; };
+		B0DB3A042FE6259F001B8A4A /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39CC2FE6231C001B8A4A /* Theme.swift */; };
+		B0DB3A052FE6259F001B8A4A /* FileLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39CE2FE6231C001B8A4A /* FileLogger.swift */; };
+		B0DB3A062FE6259F001B8A4A /* SafeSubscript.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39CF2FE6231C001B8A4A /* SafeSubscript.swift */; };
+		B0DB3A072FE6259F001B8A4A /* Info.plist in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39D12FE6231C001B8A4A /* Info.plist */; };
+		B0DB3A082FE6259F001B8A4A /* ViperMAC_ref.txt in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39D22FE6231C001B8A4A /* ViperMAC_ref.txt */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -274,11 +302,7 @@
 		7F4FBB482F66D447002A6C68 /* constants.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = constants.h; sourceTree = "<group>"; };
 		7F4FBB492F66D447002A6C68 /* ViPER.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ViPER.h; sourceTree = "<group>"; };
 		7F4FBB4A2F66D447002A6C68 /* ViPER.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ViPER.cpp; sourceTree = "<group>"; };
-		7F4FBC362F66E33B002A6C68 /* ViPER4MacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViPER4MacApp.swift; sourceTree = "<group>"; };
-		7F4FBC382F66E33B002A6C68 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		7F4FBC472F66EA6F002A6C68 /* ViPER4Mac.driver */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ViPER4Mac.driver; sourceTree = BUILT_PRODUCTS_DIR; };
-		7F4FBC4E2F66EB84002A6C68 /* ViPERDriver.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ViPERDriver.cpp; sourceTree = "<group>"; };
-		7F4FBC502F66EBB0002A6C68 /* ViPERSharedRing.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ViPERSharedRing.h; sourceTree = "<group>"; };
 		7F4FBE372F66EFD1002A6C68 /* Client.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Client.hpp; sourceTree = "<group>"; };
 		7F4FBE382F66EFD1002A6C68 /* Compat.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Compat.hpp; sourceTree = "<group>"; };
 		7F4FBE392F66EFD1002A6C68 /* Context.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Context.hpp; sourceTree = "<group>"; };
@@ -339,21 +363,85 @@
 		7F4FBE762F66EFD1002A6C68 /* VolumeRawPoint.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = VolumeRawPoint.hpp; sourceTree = "<group>"; };
 		7FD0600C2F66F11400DA4E0E /* TPCircularBuffer.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TPCircularBuffer.h; sourceTree = "<group>"; };
 		7FD0600D2F66F11400DA4E0E /* TPCircularBuffer.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = TPCircularBuffer.c; sourceTree = "<group>"; };
-		7FD060292F66F49800DA4E0E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		7FD0602B2F66F6C700DA4E0E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		7FD060342F66FE0D00DA4E0E /* ViPER4Mac-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "ViPER4Mac-Bridging-Header.h"; sourceTree = "<group>"; };
-		7FD060352F66FE1F00DA4E0E /* ViPERBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ViPERBridge.h; sourceTree = "<group>"; };
-		7FD060362F66FE8E00DA4E0E /* ViPERBridge.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = ViPERBridge.mm; sourceTree = "<group>"; };
-		7FD0603C2F670BC600DA4E0E /* AudioEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioEngine.swift; sourceTree = "<group>"; };
-		7FD060402F684E1F00DA4E0E /* FileLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileLogger.swift; sourceTree = "<group>"; };
-		7FD060422F6851EF00DA4E0E /* AudioOutputDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioOutputDetector.swift; sourceTree = "<group>"; };
-		7FD0604D2F68566100DA4E0E /* ProfileFileManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileFileManager.swift; sourceTree = "<group>"; };
-		7FD0604F2F68577700DA4E0E /* SafeSubscript.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafeSubscript.swift; sourceTree = "<group>"; };
-		7FD060512F68579B00DA4E0E /* ViPERState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViPERState.swift; sourceTree = "<group>"; };
-		7FD060612F69BA7B00DA4E0E /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
-		7FD060632F69BA8100DA4E0E /* EqGraphView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EqGraphView.swift; sourceTree = "<group>"; };
-		7FD060642F69BA8100DA4E0E /* MainWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainWindow.swift; sourceTree = "<group>"; };
-		7FD060842F6C3E3500DA4E0E /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		B0DB37C22FE5FE11001B8A4A /* DriverConstants.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DriverConstants.h; sourceTree = "<group>"; };
+		B0DB37C32FE5FE11001B8A4A /* DriverLogger.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DriverLogger.h; sourceTree = "<group>"; };
+		B0DB37C42FE5FE11001B8A4A /* DriverLogger.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = DriverLogger.cpp; sourceTree = "<group>"; };
+		B0DB37C72FE5FE22001B8A4A /* AppLifecycleMonitor.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AppLifecycleMonitor.h; sourceTree = "<group>"; };
+		B0DB37C82FE5FE22001B8A4A /* AppLifecycleMonitor.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = AppLifecycleMonitor.cpp; sourceTree = "<group>"; };
+		B0DB37C92FE5FE22001B8A4A /* LoopbackBuffer.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LoopbackBuffer.h; sourceTree = "<group>"; };
+		B0DB37CA2FE5FE22001B8A4A /* LoopbackBuffer.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = LoopbackBuffer.cpp; sourceTree = "<group>"; };
+		B0DB37CB2FE5FE22001B8A4A /* SharedRingWriter.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SharedRingWriter.h; sourceTree = "<group>"; };
+		B0DB37CC2FE5FE22001B8A4A /* SharedRingWriter.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = SharedRingWriter.cpp; sourceTree = "<group>"; };
+		B0DB37CD2FE5FE22001B8A4A /* ViPERSharedRing.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ViPERSharedRing.h; sourceTree = "<group>"; };
+		B0DB3AA12FE70001001B8A4A /* ViPERSharedRingAtomics.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = ViPERSharedRingAtomics.c; sourceTree = "<group>"; };
+		B0DB3AA22FE70001001B8A4A /* ViPERSharedRingAtomics.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ViPERSharedRingAtomics.h; sourceTree = "<group>"; };
+		B0DB37D22FE5FE2E001B8A4A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B0DB37D32FE5FE2E001B8A4A /* ViPERDevice.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ViPERDevice.h; sourceTree = "<group>"; };
+		B0DB37D42FE5FE2E001B8A4A /* ViPERDevice.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ViPERDevice.cpp; sourceTree = "<group>"; };
+		B0DB37D52FE5FE2E001B8A4A /* ViPERDriver.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ViPERDriver.entitlements; sourceTree = "<group>"; };
+		B0DB37D62FE5FE2E001B8A4A /* ViPERDriverMain.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ViPERDriverMain.cpp; sourceTree = "<group>"; };
+		B0DB37D82FE5FE2E001B8A4A /* ViPERDriverXPC.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ViPERDriverXPC.entitlements; sourceTree = "<group>"; };
+		B0DB37D92FE5FE2E001B8A4A /* ViPERIOHandler.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ViPERIOHandler.h; sourceTree = "<group>"; };
+		B0DB37DA2FE5FE2E001B8A4A /* ViPERIOHandler.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ViPERIOHandler.cpp; sourceTree = "<group>"; };
+		B0DB37DB2FE5FE2E001B8A4A /* ViPERPlugin.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ViPERPlugin.cpp; sourceTree = "<group>"; };
+		B0DB38472FE610E0001B8A4A /* libASPL.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libASPL.a; path = Vendor/libASPL/build/Release/install/lib/libASPL.a; sourceTree = "<group>"; };
+		B0DB384B2FE613E0001B8A4A /* TPCircularBuffer+AudioBufferList.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = "TPCircularBuffer+AudioBufferList.c"; path = "Vendor/TPCircularBuffer/TPCircularBuffer+AudioBufferList.c"; sourceTree = "<group>"; };
+		B0DB39922FE6231C001B8A4A /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		B0DB39932FE6231C001B8A4A /* StatusBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBarController.swift; sourceTree = "<group>"; };
+		B0DB39942FE6231C001B8A4A /* ViPER4MacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViPER4MacApp.swift; sourceTree = "<group>"; };
+		B0DB39962FE6231C001B8A4A /* AudioEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioEngine.swift; sourceTree = "<group>"; };
+		B0DB39972FE6231C001B8A4A /* AudioEngine+DeviceChange.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AudioEngine+DeviceChange.swift"; sourceTree = "<group>"; };
+		B0DB39982FE6231C001B8A4A /* AudioEngine+Devices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AudioEngine+Devices.swift"; sourceTree = "<group>"; };
+		B0DB39992FE6231C001B8A4A /* AudioEngine+IO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AudioEngine+IO.swift"; sourceTree = "<group>"; };
+		B0DB399A2FE6231C001B8A4A /* AudioEngine+Volume.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AudioEngine+Volume.swift"; sourceTree = "<group>"; };
+		B0DB399B2FE6231C001B8A4A /* AudioOutputDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioOutputDetector.swift; sourceTree = "<group>"; };
+		B0DB399C2FE6231C001B8A4A /* RingBuffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RingBuffer.swift; sourceTree = "<group>"; };
+		B0DB399D2FE6231C001B8A4A /* SampleRateConverter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleRateConverter.swift; sourceTree = "<group>"; };
+		B0DB399E2FE6231C001B8A4A /* SharedMemoryReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedMemoryReader.swift; sourceTree = "<group>"; };
+		B0DB39A02FE6231C001B8A4A /* ViPER4Mac-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "ViPER4Mac-Bridging-Header.h"; sourceTree = "<group>"; };
+		B0DB39A12FE6231C001B8A4A /* ViPERBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ViPERBridge.h; sourceTree = "<group>"; };
+		B0DB39A22FE6231C001B8A4A /* ViPERBridge.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = ViPERBridge.mm; sourceTree = "<group>"; };
+		B0DB39A42FE6231C001B8A4A /* DSPParam.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DSPParam.swift; sourceTree = "<group>"; };
+		B0DB39A52FE6231C001B8A4A /* ParameterScales.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParameterScales.swift; sourceTree = "<group>"; };
+		B0DB39A62FE6231C001B8A4A /* ViPERDispatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViPERDispatcher.swift; sourceTree = "<group>"; };
+		B0DB39A82FE6231C001B8A4A /* FXType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FXType.swift; sourceTree = "<group>"; };
+		B0DB39A92FE6231C001B8A4A /* ModeState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModeState.swift; sourceTree = "<group>"; };
+		B0DB39AA2FE6231C001B8A4A /* Presets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Presets.swift; sourceTree = "<group>"; };
+		B0DB39AC2FE6231C001B8A4A /* Checksums.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Checksums.swift; sourceTree = "<group>"; };
+		B0DB39AD2FE6231C001B8A4A /* ProfileFileManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileFileManager.swift; sourceTree = "<group>"; };
+		B0DB39AE2FE6231C001B8A4A /* WavDecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WavDecoder.swift; sourceTree = "<group>"; };
+		B0DB39B02FE6231C001B8A4A /* ViPERState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViPERState.swift; sourceTree = "<group>"; };
+		B0DB39B12FE6231C001B8A4A /* ViPERState+Bindings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ViPERState+Bindings.swift"; sourceTree = "<group>"; };
+		B0DB39B22FE6231C001B8A4A /* ViPERState+ModeState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ViPERState+ModeState.swift"; sourceTree = "<group>"; };
+		B0DB39B32FE6231C001B8A4A /* ViPERState+Persistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ViPERState+Persistence.swift"; sourceTree = "<group>"; };
+		B0DB3AA42FE70002001B8A4A /* ViPERState+Maintenance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ViPERState+Maintenance.swift"; sourceTree = "<group>"; };
+		B0DB3AA62FE70003001B8A4A /* ViPERState+DeviceProfiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ViPERState+DeviceProfiles.swift"; sourceTree = "<group>"; };
+		B0DB3AA82FE70004001B8A4A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B0DB39B52FE6231C001B8A4A /* EditableValueLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditableValueLabel.swift; sourceTree = "<group>"; };
+		B0DB39B62FE6231C001B8A4A /* ParamSlider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParamSlider.swift; sourceTree = "<group>"; };
+		B0DB39B72FE6231C001B8A4A /* SectionHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SectionHeader.swift; sourceTree = "<group>"; };
+		B0DB39B82FE6231C001B8A4A /* SliderParsing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SliderParsing.swift; sourceTree = "<group>"; };
+		B0DB39B92FE6231C001B8A4A /* SteppedSlider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SteppedSlider.swift; sourceTree = "<group>"; };
+		B0DB39BA2FE6231C001B8A4A /* ToggleRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToggleRow.swift; sourceTree = "<group>"; };
+		B0DB39BC2FE6231C001B8A4A /* EqCurveGraph.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EqCurveGraph.swift; sourceTree = "<group>"; };
+		B0DB39BD2FE6231C001B8A4A /* EqEditWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EqEditWindow.swift; sourceTree = "<group>"; };
+		B0DB39BE2FE6231C001B8A4A /* EqLabels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EqLabels.swift; sourceTree = "<group>"; };
+		B0DB39BF2FE6231C001B8A4A /* EqPresets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EqPresets.swift; sourceTree = "<group>"; };
+		B0DB39C12FE6231C001B8A4A /* BassSections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BassSections.swift; sourceTree = "<group>"; };
+		B0DB39C22FE6231C001B8A4A /* CompressorSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompressorSection.swift; sourceTree = "<group>"; };
+		B0DB39C32FE6231C001B8A4A /* DynamicSystemSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DynamicSystemSection.swift; sourceTree = "<group>"; };
+		B0DB39C42FE6231C001B8A4A /* EQSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EQSection.swift; sourceTree = "<group>"; };
+		B0DB39C52FE6231C001B8A4A /* GainSections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GainSections.swift; sourceTree = "<group>"; };
+		B0DB39C62FE6231C001B8A4A /* MiscSections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiscSections.swift; sourceTree = "<group>"; };
+		B0DB39C72FE6231C001B8A4A /* OutputSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutputSection.swift; sourceTree = "<group>"; };
+		B0DB39C82FE6231C001B8A4A /* SurroundSections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurroundSections.swift; sourceTree = "<group>"; };
+		B0DB39CA2FE6231C001B8A4A /* DriverStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriverStatusView.swift; sourceTree = "<group>"; };
+		B0DB39CB2FE6231C001B8A4A /* PopoverContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopoverContentView.swift; sourceTree = "<group>"; };
+		B0DB39CC2FE6231C001B8A4A /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		B0DB39CE2FE6231C001B8A4A /* FileLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileLogger.swift; sourceTree = "<group>"; };
+		B0DB39CF2FE6231C001B8A4A /* SafeSubscript.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafeSubscript.swift; sourceTree = "<group>"; };
+		B0DB39D12FE6231C001B8A4A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B0DB39D22FE6231C001B8A4A /* ViperMAC_ref.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = ViperMAC_ref.txt; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -372,17 +460,27 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B0DB38452FE61081001B8A4A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B0DB38482FE610E0001B8A4A /* libASPL.a in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		7F4FB9162F65C8D4002A6C68 = {
 			isa = PBXGroup;
 			children = (
-				7F4FBC3A2F66E33B002A6C68 /* ViPER4Mac */,
+				B0DB384B2FE613E0001B8A4A /* TPCircularBuffer+AudioBufferList.c */,
+				B0DB39D32FE6231C001B8A4A /* ViPER4Mac */,
 				7F4FBB512F66D447002A6C68 /* ViPERDSP */,
 				7F4FB9202F65C8D4002A6C68 /* Products */,
 				7F4FBC4B2F66EAC9002A6C68 /* ViPERDriver */,
 				7F4FBE912F66EFD1002A6C68 /* Vendor */,
+				B0DB38462FE610AB001B8A4A /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -538,91 +636,12 @@
 			path = ViPERDSP;
 			sourceTree = "<group>";
 		};
-		7F4FBC372F66E33B002A6C68 /* App */ = {
-			isa = PBXGroup;
-			children = (
-				7FD060612F69BA7B00DA4E0E /* AppDelegate.swift */,
-				7F4FBC362F66E33B002A6C68 /* ViPER4MacApp.swift */,
-			);
-			path = App;
-			sourceTree = "<group>";
-		};
-		7F4FBC392F66E33B002A6C68 /* Resources */ = {
-			isa = PBXGroup;
-			children = (
-				7F4FBC382F66E33B002A6C68 /* Assets.xcassets */,
-				7FD060842F6C3E3500DA4E0E /* Localizable.xcstrings */,
-			);
-			path = Resources;
-			sourceTree = "<group>";
-		};
-		7F4FBC3A2F66E33B002A6C68 /* ViPER4Mac */ = {
-			isa = PBXGroup;
-			children = (
-				7F4FBC422F66E9C0002A6C68 /* Bridge */,
-				7F4FBC412F66E3D8002A6C68 /* UI */,
-				7F4FBC402F66E3CD002A6C68 /* Extensions */,
-				7F4FBC3F2F66E3C5002A6C68 /* Audio */,
-				7F4FBC3E2F66E3BF002A6C68 /* Model */,
-				7F4FBC372F66E33B002A6C68 /* App */,
-				7F4FBC392F66E33B002A6C68 /* Resources */,
-				7FD0602B2F66F6C700DA4E0E /* Info.plist */,
-			);
-			path = ViPER4Mac;
-			sourceTree = "<group>";
-		};
-		7F4FBC3E2F66E3BF002A6C68 /* Model */ = {
-			isa = PBXGroup;
-			children = (
-				7FD060512F68579B00DA4E0E /* ViPERState.swift */,
-				7FD060402F684E1F00DA4E0E /* FileLogger.swift */,
-				7FD0604D2F68566100DA4E0E /* ProfileFileManager.swift */,
-			);
-			path = Model;
-			sourceTree = "<group>";
-		};
-		7F4FBC3F2F66E3C5002A6C68 /* Audio */ = {
-			isa = PBXGroup;
-			children = (
-				7FD060422F6851EF00DA4E0E /* AudioOutputDetector.swift */,
-				7FD0603C2F670BC600DA4E0E /* AudioEngine.swift */,
-			);
-			path = Audio;
-			sourceTree = "<group>";
-		};
-		7F4FBC402F66E3CD002A6C68 /* Extensions */ = {
-			isa = PBXGroup;
-			children = (
-				7FD0604F2F68577700DA4E0E /* SafeSubscript.swift */,
-			);
-			path = Extensions;
-			sourceTree = "<group>";
-		};
-		7F4FBC412F66E3D8002A6C68 /* UI */ = {
-			isa = PBXGroup;
-			children = (
-				7FD060632F69BA8100DA4E0E /* EqGraphView.swift */,
-				7FD060642F69BA8100DA4E0E /* MainWindow.swift */,
-			);
-			path = UI;
-			sourceTree = "<group>";
-		};
-		7F4FBC422F66E9C0002A6C68 /* Bridge */ = {
-			isa = PBXGroup;
-			children = (
-				7FD060362F66FE8E00DA4E0E /* ViPERBridge.mm */,
-				7FD060342F66FE0D00DA4E0E /* ViPER4Mac-Bridging-Header.h */,
-				7FD060352F66FE1F00DA4E0E /* ViPERBridge.h */,
-			);
-			path = Bridge;
-			sourceTree = "<group>";
-		};
 		7F4FBC4B2F66EAC9002A6C68 /* ViPERDriver */ = {
 			isa = PBXGroup;
 			children = (
-				7F4FBC4E2F66EB84002A6C68 /* ViPERDriver.cpp */,
-				7F4FBC502F66EBB0002A6C68 /* ViPERSharedRing.h */,
-				7FD060292F66F49800DA4E0E /* Info.plist */,
+				B0DB37DC2FE5FE2E001B8A4A /* Driver */,
+				B0DB37CE2FE5FE22001B8A4A /* Connection */,
+				B0DB37C52FE5FE11001B8A4A /* Common */,
 			);
 			path = ViPERDriver;
 			sourceTree = "<group>";
@@ -732,6 +751,223 @@
 				7FD0600D2F66F11400DA4E0E /* TPCircularBuffer.c */,
 			);
 			path = TPCircularBuffer;
+			sourceTree = "<group>";
+		};
+		B0DB37C52FE5FE11001B8A4A /* Common */ = {
+			isa = PBXGroup;
+			children = (
+				B0DB37C22FE5FE11001B8A4A /* DriverConstants.h */,
+				B0DB37C32FE5FE11001B8A4A /* DriverLogger.h */,
+				B0DB37C42FE5FE11001B8A4A /* DriverLogger.cpp */,
+			);
+			path = Common;
+			sourceTree = "<group>";
+		};
+		B0DB37CE2FE5FE22001B8A4A /* Connection */ = {
+			isa = PBXGroup;
+			children = (
+				B0DB37C72FE5FE22001B8A4A /* AppLifecycleMonitor.h */,
+				B0DB37C82FE5FE22001B8A4A /* AppLifecycleMonitor.cpp */,
+				B0DB37C92FE5FE22001B8A4A /* LoopbackBuffer.h */,
+				B0DB37CA2FE5FE22001B8A4A /* LoopbackBuffer.cpp */,
+				B0DB37CB2FE5FE22001B8A4A /* SharedRingWriter.h */,
+				B0DB37CC2FE5FE22001B8A4A /* SharedRingWriter.cpp */,
+				B0DB37CD2FE5FE22001B8A4A /* ViPERSharedRing.h */,
+				B0DB3AA12FE70001001B8A4A /* ViPERSharedRingAtomics.c */,
+				B0DB3AA22FE70001001B8A4A /* ViPERSharedRingAtomics.h */,
+			);
+			path = Connection;
+			sourceTree = "<group>";
+		};
+		B0DB37DC2FE5FE2E001B8A4A /* Driver */ = {
+			isa = PBXGroup;
+			children = (
+				B0DB37D22FE5FE2E001B8A4A /* Info.plist */,
+				B0DB37D32FE5FE2E001B8A4A /* ViPERDevice.h */,
+				B0DB37D42FE5FE2E001B8A4A /* ViPERDevice.cpp */,
+				B0DB37D52FE5FE2E001B8A4A /* ViPERDriver.entitlements */,
+				B0DB37D62FE5FE2E001B8A4A /* ViPERDriverMain.cpp */,
+				B0DB37D82FE5FE2E001B8A4A /* ViPERDriverXPC.entitlements */,
+				B0DB37D92FE5FE2E001B8A4A /* ViPERIOHandler.h */,
+				B0DB37DA2FE5FE2E001B8A4A /* ViPERIOHandler.cpp */,
+				B0DB37DB2FE5FE2E001B8A4A /* ViPERPlugin.cpp */,
+			);
+			path = Driver;
+			sourceTree = "<group>";
+		};
+		B0DB38462FE610AB001B8A4A /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				B0DB38472FE610E0001B8A4A /* libASPL.a */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		B0DB39952FE6231C001B8A4A /* App */ = {
+			isa = PBXGroup;
+			children = (
+				B0DB39922FE6231C001B8A4A /* AppDelegate.swift */,
+				B0DB39932FE6231C001B8A4A /* StatusBarController.swift */,
+				B0DB39942FE6231C001B8A4A /* ViPER4MacApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		B0DB399F2FE6231C001B8A4A /* Audio */ = {
+			isa = PBXGroup;
+			children = (
+				B0DB39962FE6231C001B8A4A /* AudioEngine.swift */,
+				B0DB39972FE6231C001B8A4A /* AudioEngine+DeviceChange.swift */,
+				B0DB39982FE6231C001B8A4A /* AudioEngine+Devices.swift */,
+				B0DB39992FE6231C001B8A4A /* AudioEngine+IO.swift */,
+				B0DB399A2FE6231C001B8A4A /* AudioEngine+Volume.swift */,
+				B0DB399B2FE6231C001B8A4A /* AudioOutputDetector.swift */,
+				B0DB399C2FE6231C001B8A4A /* RingBuffer.swift */,
+				B0DB399D2FE6231C001B8A4A /* SampleRateConverter.swift */,
+				B0DB399E2FE6231C001B8A4A /* SharedMemoryReader.swift */,
+			);
+			path = Audio;
+			sourceTree = "<group>";
+		};
+		B0DB39A32FE6231C001B8A4A /* Bridge */ = {
+			isa = PBXGroup;
+			children = (
+				B0DB39A02FE6231C001B8A4A /* ViPER4Mac-Bridging-Header.h */,
+				B0DB39A12FE6231C001B8A4A /* ViPERBridge.h */,
+				B0DB39A22FE6231C001B8A4A /* ViPERBridge.mm */,
+			);
+			path = Bridge;
+			sourceTree = "<group>";
+		};
+		B0DB39A72FE6231C001B8A4A /* DSP */ = {
+			isa = PBXGroup;
+			children = (
+				B0DB39A42FE6231C001B8A4A /* DSPParam.swift */,
+				B0DB39A52FE6231C001B8A4A /* ParameterScales.swift */,
+				B0DB39A62FE6231C001B8A4A /* ViPERDispatcher.swift */,
+			);
+			path = DSP;
+			sourceTree = "<group>";
+		};
+		B0DB39AB2FE6231C001B8A4A /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				B0DB39A82FE6231C001B8A4A /* FXType.swift */,
+				B0DB39A92FE6231C001B8A4A /* ModeState.swift */,
+				B0DB39AA2FE6231C001B8A4A /* Presets.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		B0DB39AF2FE6231C001B8A4A /* Persistence */ = {
+			isa = PBXGroup;
+			children = (
+				B0DB39AC2FE6231C001B8A4A /* Checksums.swift */,
+				B0DB39AD2FE6231C001B8A4A /* ProfileFileManager.swift */,
+				B0DB39AE2FE6231C001B8A4A /* WavDecoder.swift */,
+			);
+			path = Persistence;
+			sourceTree = "<group>";
+		};
+		B0DB39B42FE6231C001B8A4A /* State */ = {
+			isa = PBXGroup;
+			children = (
+				B0DB39B02FE6231C001B8A4A /* ViPERState.swift */,
+				B0DB39B12FE6231C001B8A4A /* ViPERState+Bindings.swift */,
+				B0DB39B22FE6231C001B8A4A /* ViPERState+ModeState.swift */,
+				B0DB39B32FE6231C001B8A4A /* ViPERState+Persistence.swift */,
+				B0DB3AA42FE70002001B8A4A /* ViPERState+Maintenance.swift */,
+				B0DB3AA62FE70003001B8A4A /* ViPERState+DeviceProfiles.swift */,
+			);
+			path = State;
+			sourceTree = "<group>";
+		};
+		B0DB39BB2FE6231C001B8A4A /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				B0DB39B52FE6231C001B8A4A /* EditableValueLabel.swift */,
+				B0DB39B62FE6231C001B8A4A /* ParamSlider.swift */,
+				B0DB39B72FE6231C001B8A4A /* SectionHeader.swift */,
+				B0DB39B82FE6231C001B8A4A /* SliderParsing.swift */,
+				B0DB39B92FE6231C001B8A4A /* SteppedSlider.swift */,
+				B0DB39BA2FE6231C001B8A4A /* ToggleRow.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		B0DB39C02FE6231C001B8A4A /* EQ */ = {
+			isa = PBXGroup;
+			children = (
+				B0DB39BC2FE6231C001B8A4A /* EqCurveGraph.swift */,
+				B0DB39BD2FE6231C001B8A4A /* EqEditWindow.swift */,
+				B0DB39BE2FE6231C001B8A4A /* EqLabels.swift */,
+				B0DB39BF2FE6231C001B8A4A /* EqPresets.swift */,
+			);
+			path = EQ;
+			sourceTree = "<group>";
+		};
+		B0DB39C92FE6231C001B8A4A /* Sections */ = {
+			isa = PBXGroup;
+			children = (
+				B0DB39C12FE6231C001B8A4A /* BassSections.swift */,
+				B0DB39C22FE6231C001B8A4A /* CompressorSection.swift */,
+				B0DB39C32FE6231C001B8A4A /* DynamicSystemSection.swift */,
+				B0DB39C42FE6231C001B8A4A /* EQSection.swift */,
+				B0DB39C52FE6231C001B8A4A /* GainSections.swift */,
+				B0DB39C62FE6231C001B8A4A /* MiscSections.swift */,
+				B0DB39C72FE6231C001B8A4A /* OutputSection.swift */,
+				B0DB39C82FE6231C001B8A4A /* SurroundSections.swift */,
+			);
+			path = Sections;
+			sourceTree = "<group>";
+		};
+		B0DB39CD2FE6231C001B8A4A /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				B0DB39BB2FE6231C001B8A4A /* Components */,
+				B0DB39C02FE6231C001B8A4A /* EQ */,
+				B0DB39C92FE6231C001B8A4A /* Sections */,
+				B0DB39CA2FE6231C001B8A4A /* DriverStatusView.swift */,
+				B0DB39CB2FE6231C001B8A4A /* PopoverContentView.swift */,
+				B0DB39CC2FE6231C001B8A4A /* Theme.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		B0DB39D02FE6231C001B8A4A /* Utilities */ = {
+			isa = PBXGroup;
+			children = (
+				B0DB39CE2FE6231C001B8A4A /* FileLogger.swift */,
+				B0DB39CF2FE6231C001B8A4A /* SafeSubscript.swift */,
+			);
+			path = Utilities;
+			sourceTree = "<group>";
+		};
+		B0DB39D32FE6231C001B8A4A /* ViPER4Mac */ = {
+			isa = PBXGroup;
+			children = (
+				B0DB39952FE6231C001B8A4A /* App */,
+				B0DB399F2FE6231C001B8A4A /* Audio */,
+				B0DB39A32FE6231C001B8A4A /* Bridge */,
+				B0DB39A72FE6231C001B8A4A /* DSP */,
+				B0DB39AB2FE6231C001B8A4A /* Models */,
+				B0DB39AF2FE6231C001B8A4A /* Persistence */,
+				B0DB39B42FE6231C001B8A4A /* State */,
+				B0DB39CD2FE6231C001B8A4A /* UI */,
+				B0DB39D02FE6231C001B8A4A /* Utilities */,
+				B0DB3AA92FE70004001B8A4A /* Resources */,
+				B0DB39D12FE6231C001B8A4A /* Info.plist */,
+				B0DB39D22FE6231C001B8A4A /* ViperMAC_ref.txt */,
+			);
+			path = ViPER4Mac;
+			sourceTree = "<group>";
+		};
+		B0DB3AA92FE70004001B8A4A /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				B0DB3AA82FE70004001B8A4A /* Assets.xcassets */,
+			);
+			path = Resources;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -848,6 +1084,7 @@
 			buildPhases = (
 				7F4FBC432F66EA6F002A6C68 /* Sources */,
 				7F4FBC452F66EA6F002A6C68 /* Resources */,
+				B0DB38452FE61081001B8A4A /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -908,8 +1145,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				7FD060852F6C3E3500DA4E0E /* Localizable.xcstrings in Resources */,
-				7F4FBC3B2F66E33B002A6C68 /* Assets.xcassets in Resources */,
+				B0DB3AA72FE70004001B8A4A /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -934,17 +1170,59 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				7FD060502F68577700DA4E0E /* SafeSubscript.swift in Sources */,
-				7FD060652F69BA8100DA4E0E /* MainWindow.swift in Sources */,
-				7FD060662F69BA8100DA4E0E /* EqGraphView.swift in Sources */,
-				7F4FBC3C2F66E33B002A6C68 /* ViPER4MacApp.swift in Sources */,
-				7FD060522F68579B00DA4E0E /* ViPERState.swift in Sources */,
-				7FD060622F69BA7B00DA4E0E /* AppDelegate.swift in Sources */,
-				7FD060432F6851EF00DA4E0E /* AudioOutputDetector.swift in Sources */,
-				7FD0603D2F670BC600DA4E0E /* AudioEngine.swift in Sources */,
-				7FD060412F684E1F00DA4E0E /* FileLogger.swift in Sources */,
-				7FD060372F66FE8E00DA4E0E /* ViPERBridge.mm in Sources */,
-				7FD0604E2F68566100DA4E0E /* ProfileFileManager.swift in Sources */,
+				B0DB39F02FE6259F001B8A4A /* EditableValueLabel.swift in Sources */,
+				B0DB39F12FE6259F001B8A4A /* ParamSlider.swift in Sources */,
+				B0DB39F22FE6259F001B8A4A /* SectionHeader.swift in Sources */,
+				B0DB39F32FE6259F001B8A4A /* SliderParsing.swift in Sources */,
+				B0DB39F42FE6259F001B8A4A /* SteppedSlider.swift in Sources */,
+				B0DB39F52FE6259F001B8A4A /* ToggleRow.swift in Sources */,
+				B0DB39F62FE6259F001B8A4A /* EqCurveGraph.swift in Sources */,
+				B0DB39F72FE6259F001B8A4A /* EqEditWindow.swift in Sources */,
+				B0DB39F82FE6259F001B8A4A /* EqLabels.swift in Sources */,
+				B0DB39F92FE6259F001B8A4A /* EqPresets.swift in Sources */,
+				B0DB39FA2FE6259F001B8A4A /* BassSections.swift in Sources */,
+				B0DB39FB2FE6259F001B8A4A /* CompressorSection.swift in Sources */,
+				B0DB39FC2FE6259F001B8A4A /* DynamicSystemSection.swift in Sources */,
+				B0DB39FD2FE6259F001B8A4A /* EQSection.swift in Sources */,
+				B0DB39FE2FE6259F001B8A4A /* GainSections.swift in Sources */,
+				B0DB39FF2FE6259F001B8A4A /* MiscSections.swift in Sources */,
+				B0DB3A002FE6259F001B8A4A /* OutputSection.swift in Sources */,
+				B0DB3A012FE6259F001B8A4A /* SurroundSections.swift in Sources */,
+				B0DB3A022FE6259F001B8A4A /* DriverStatusView.swift in Sources */,
+				B0DB3A032FE6259F001B8A4A /* PopoverContentView.swift in Sources */,
+				B0DB3A042FE6259F001B8A4A /* Theme.swift in Sources */,
+				B0DB3A052FE6259F001B8A4A /* FileLogger.swift in Sources */,
+				B0DB3A062FE6259F001B8A4A /* SafeSubscript.swift in Sources */,
+				B0DB3A072FE6259F001B8A4A /* Info.plist in Sources */,
+				B0DB3A082FE6259F001B8A4A /* ViperMAC_ref.txt in Sources */,
+				B0DB39ED2FE62591001B8A4A /* Checksums.swift in Sources */,
+				B0DB39EE2FE62591001B8A4A /* ProfileFileManager.swift in Sources */,
+				B0DB39EF2FE62591001B8A4A /* WavDecoder.swift in Sources */,
+				B0DB39E92FE6258B001B8A4A /* ViPERState.swift in Sources */,
+				B0DB39EA2FE6258B001B8A4A /* ViPERState+Bindings.swift in Sources */,
+				B0DB39EB2FE6258B001B8A4A /* ViPERState+ModeState.swift in Sources */,
+				B0DB39EC2FE6258B001B8A4A /* ViPERState+Persistence.swift in Sources */,
+				B0DB3AA32FE70002001B8A4A /* ViPERState+Maintenance.swift in Sources */,
+				B0DB3AA52FE70003001B8A4A /* ViPERState+DeviceProfiles.swift in Sources */,
+				B0DB39E62FE62586001B8A4A /* FXType.swift in Sources */,
+				B0DB39E72FE62586001B8A4A /* ModeState.swift in Sources */,
+				B0DB39E82FE62586001B8A4A /* Presets.swift in Sources */,
+				B0DB39E32FE62580001B8A4A /* DSPParam.swift in Sources */,
+				B0DB39E42FE62580001B8A4A /* ParameterScales.swift in Sources */,
+				B0DB39E52FE62580001B8A4A /* ViPERDispatcher.swift in Sources */,
+				B0DB39E02FE6257B001B8A4A /* ViPER4Mac-Bridging-Header.h in Sources */,
+				B0DB39E12FE6257B001B8A4A /* ViPERBridge.h in Sources */,
+				B0DB39E22FE6257B001B8A4A /* ViPERBridge.mm in Sources */,
+				B0DB39D72FE62575001B8A4A /* AudioEngine.swift in Sources */,
+				B0DB39D82FE62575001B8A4A /* AudioEngine+DeviceChange.swift in Sources */,
+				B0DB39D92FE62575001B8A4A /* AudioEngine+Devices.swift in Sources */,
+				B0DB39DA2FE62575001B8A4A /* AudioEngine+IO.swift in Sources */,
+				B0DB39DB2FE62575001B8A4A /* AudioEngine+Volume.swift in Sources */,
+				B0DB39DC2FE62575001B8A4A /* AudioOutputDetector.swift in Sources */,
+				B0DB37ED2FE5FF04001B8A4A /* ViPERSharedRingAtomics.c in Sources */,
+				B0DB39D42FE6256D001B8A4A /* AppDelegate.swift in Sources */,
+				B0DB39D52FE6256D001B8A4A /* StatusBarController.swift in Sources */,
+				B0DB39D62FE6256D001B8A4A /* ViPER4MacApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1006,31 +1284,17 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				7FD060122F66F22D00DA4E0E /* Device.g.cpp in Sources */,
-				7FD060132F66F22D00DA4E0E /* Storage.cpp in Sources */,
-				7FD060142F66F22D00DA4E0E /* Client.cpp in Sources */,
-				7FD060152F66F22D00DA4E0E /* VolumeControl.g.cpp in Sources */,
-				7FD060162F66F22D00DA4E0E /* Driver.cpp in Sources */,
-				7FD060332F66FC9F00DA4E0E /* Tracer.cpp in Sources */,
-				7FD060172F66F22D00DA4E0E /* Object.cpp in Sources */,
-				7FD060282F66F2AB00DA4E0E /* TPCircularBuffer.c in Sources */,
-				7FD060182F66F22D00DA4E0E /* Strings.cpp in Sources */,
-				7FD060192F66F22D00DA4E0E /* Uid.cpp in Sources */,
-				7FD0601A2F66F22D00DA4E0E /* Bridge.g.cpp in Sources */,
-				7FD0601B2F66F22D00DA4E0E /* Object.g.cpp in Sources */,
-				7FD0601C2F66F22D00DA4E0E /* Device.cpp in Sources */,
-				7FD0601D2F66F22D00DA4E0E /* Convert.cpp in Sources */,
-				7FD0601E2F66F22D00DA4E0E /* MuteControl.g.cpp in Sources */,
-				7FD0601F2F66F22D00DA4E0E /* MuteControl.cpp in Sources */,
-				7FD060202F66F22D00DA4E0E /* VolumeCurve.cpp in Sources */,
-				7FD060212F66F22D00DA4E0E /* Stream.g.cpp in Sources */,
-				7FD060222F66F22D00DA4E0E /* Plugin.g.cpp in Sources */,
-				7FD060232F66F22D00DA4E0E /* Strings.g.cpp in Sources */,
-				7FD060242F66F22D00DA4E0E /* VolumeControl.cpp in Sources */,
-				7FD060252F66F22D00DA4E0E /* Plugin.cpp in Sources */,
-				7FD060262F66F22D00DA4E0E /* Dispatcher.cpp in Sources */,
-				7FD060272F66F22D00DA4E0E /* Stream.cpp in Sources */,
-				7F4FBC4F2F66EB84002A6C68 /* ViPERDriver.cpp in Sources */,
+				B0DB384C2FE613E0001B8A4A /* TPCircularBuffer+AudioBufferList.c in Sources */,
+				B0DB384A2FE61391001B8A4A /* TPCircularBuffer.c in Sources */,
+				B0DB37E32FE5FED1001B8A4A /* ViPERDevice.cpp in Sources */,
+				B0DB37E42FE5FEDC001B8A4A /* ViPERDriverMain.cpp in Sources */,
+				B0DB37E72FE5FEF0001B8A4A /* ViPERPlugin.cpp in Sources */,
+				B0DB37E62FE5FEEE001B8A4A /* ViPERIOHandler.cpp in Sources */,
+				B0DB37E82FE5FEFE001B8A4A /* AppLifecycleMonitor.cpp in Sources */,
+				B0DB37E92FE5FF00001B8A4A /* LoopbackBuffer.cpp in Sources */,
+				B0DB37EA2FE5FF02001B8A4A /* SharedRingWriter.cpp in Sources */,
+				B0DB37EC2FE5FF03001B8A4A /* ViPERSharedRingAtomics.c in Sources */,
+				B0DB37EB2FE5FF1A001B8A4A /* DriverLogger.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1192,6 +1456,7 @@
 					"$(SRCROOT)/ViPERDSP",
 					"$(SRCROOT)/ViPERDSP/viper",
 					"$(SRCROOT)/ViPERDSP/include",
+					"$(SRCROOT)/ViPERDriver/Connection",
 				);
 				INFOPLIST_FILE = ViPER4Mac/Info.plist;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -1238,6 +1503,7 @@
 					"$(SRCROOT)/ViPERDSP",
 					"$(SRCROOT)/ViPERDSP/viper",
 					"$(SRCROOT)/ViPERDSP/include",
+					"$(SRCROOT)/ViPERDriver/Connection",
 				);
 				INFOPLIST_FILE = ViPER4Mac/Info.plist;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -1318,11 +1584,17 @@
 					"$(SRCROOT)/Vendor/libASPL/include",
 					"$(SRCROOT)/Vendor/TPCircularBuffer",
 					"$(SRCROOT)/ViPERDriver",
+					"$(SRCROOT)/Vendor/libASPL/build/Release/install/include",
 				);
-				INFOPLIST_FILE = ViPERDriver/Info.plist;
+				INFOPLIST_FILE = ViPERDriver/Driver/Info.plist;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSPrincipalClass = "";
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Audio/Plug-Ins/HAL";
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/Vendor/libASPL/build/Release/install/lib",
+					"$(SRCROOT)/Vendor/libASPL/build/Release/install/lib",
+				);
 				MACOSX_DEPLOYMENT_TARGET = 15.7;
 				MARKETING_VERSION = 1.0.0;
 				ONLY_ACTIVE_ARCH = NO;
@@ -1359,11 +1631,17 @@
 					"$(SRCROOT)/Vendor/libASPL/include",
 					"$(SRCROOT)/Vendor/TPCircularBuffer",
 					"$(SRCROOT)/ViPERDriver",
+					"$(SRCROOT)/Vendor/libASPL/build/Release/install/include",
 				);
-				INFOPLIST_FILE = ViPERDriver/Info.plist;
+				INFOPLIST_FILE = ViPERDriver/Driver/Info.plist;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSPrincipalClass = "";
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Audio/Plug-Ins/HAL";
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/Vendor/libASPL/build/Release/install/lib",
+					"$(SRCROOT)/Vendor/libASPL/build/Release/install/lib",
+				);
 				MACOSX_DEPLOYMENT_TARGET = 15.7;
 				MARKETING_VERSION = 1.0.0;
 				ONLY_ACTIVE_ARCH = NO;

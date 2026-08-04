@@ -1,0 +1,87 @@
+// ViPER4Mac/Models/ModeState.swift
+import Foundation
+
+/// Flat serializable snapshot of every DSP parameter for one output mode
+/// (headphone or speaker).  Encoded to JSON for UserDefaults and preset files.
+struct ModeState: Codable {
+    var mode: Int = 0
+    var outputVolume: Int = 11
+    var channelPan: Int = 0
+    var limiter: Int = 5
+    var convolutionEnabled = false
+    var convolutionCrossChannel: Int = 0
+    var convolutionKernelPath: String = ""
+    var vheEnabled = false
+    var vheQuality: Int = 0
+    var ddcEnabled = false
+    var ddcFilePath: String = ""
+    var spectrumExtensionEnabled = false
+    var spectrumExtensionBark: Int = 9
+    var spectrumExtensionBarkReconstruct: Int = 0
+    var equalizerEnabled = false
+    var equalizerBandCount: Int = 10
+    var equalizerBands: [Float] = Array(repeating: 0.0, count: 10)
+    var equalizerBandsMap: [Int: [Float]] = [10: Array(repeating: 0.0, count: 10)]
+    var fieldSurroundEnabled = false
+    var fieldSurroundWidening: Int = 0
+    var fieldSurroundMidImage: Int = 5
+    var fieldSurroundDepth: Int = 0
+    var diffSurroundEnabled = false
+    var diffSurroundDelay: Int = 4
+    var diffSurroundReverse: Bool = false
+    var reverberationEnabled = false
+    var reverberationRoomSize: Int = 0
+    var reverberationRoomWidth: Int = 0
+    var reverberationRoomDampening: Int = 0
+    var reverberationWetSignal: Int = 0
+    var reverberationDrySignal: Int = 50
+    var dynamicSystemEnabled = false
+    var dynamicSystemDevice: Int = 0
+    var dynamicSystemStrength: Int = 50
+    var dsXLow: Int = 100
+    var dsXHigh: Int = 5600
+    var dsYLow: Int = 40
+    var dsYHigh: Int = 80
+    var dsSideGainLow: Int = 50
+    var dsSideGainHigh: Int = 50
+    var tubeSimulatorEnabled = false
+    var analogXEnabled = false
+    var analogXMode: Int = 0
+    var cureEnabled = false
+    var cureCrossfeedStrength: Int = 0
+    var viperBassEnabled = false
+    var viperBassMode: Int = 0
+    var viperBassFrequency: Int = 55
+    var viperBassGain: Int = 0
+    var viperBassAntiPop: Bool = true
+    var viperBassMonoEnabled = false
+    var viperBassMonoMode: Int = 0
+    var viperBassMonoFrequency: Int = 55
+    var viperBassMonoGain: Int = 0
+    var viperBassMonoAntiPop: Bool = true
+    var viperClarityEnabled = false
+    var viperClarityMode: Int = 0
+    var viperClarityGain: Int = 1
+    var speakerCorrectionEnabled = false
+    var playbackGainEnabled = false
+    var playbackGainStrength: Int = 0
+    var playbackGainMaxGain: Int = 3
+    var playbackGainOutputThreshold: Int = 3
+    var fetCompressorEnabled = false
+    var fetCompressorThreshold: Int = 100
+    var fetCompressorRatio: Int = 100
+    var fetCompressorAutoKnee = true
+    var fetCompressorKnee: Int = 0
+    var fetCompressorKneeMulti: Int = 0
+    var fetCompressorAutoGain = true
+    var fetCompressorGain: Int = 0
+    var fetCompressorAutoAttack = true
+    var fetCompressorAttack: Int = 20
+    var fetCompressorMaxAttack: Int = 80
+    var fetCompressorAutoRelease = true
+    var fetCompressorRelease: Int = 50
+    var fetCompressorMaxRelease: Int = 100
+    var fetCompressorCrest: Int = 100
+    var fetCompressorAdapt: Int = 50
+    var fetCompressorNoClip = true
+}

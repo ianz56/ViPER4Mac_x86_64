@@ -1,103 +1,80 @@
-//ViPER4Mac/App/AppDelegate.swift
-
+// ViPER4Mac/App/AppDelegate.swift
 import AppKit
 import SwiftUI
 
 private let logger = AppLogger(category: "AppDelegate")
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
-  static var shared: AppDelegate?
-  private var statusItem: NSStatusItem?
-  private(set) var popover: NSPopover?
-
-  func applicationDidFinishLaunching(_: Notification) {
-    let runningApps = NSRunningApplication.runningApplications(
-      withBundleIdentifier: Bundle.main.bundleIdentifier ?? ""
-    )
-    if runningApps.count > 1 {
-      logger.warning("Another instance is already running, terminating.")
-      NSApp.terminate(nil)
-      return
+    static var shared: AppDelegate?
+    private let statusBarController = StatusBarController()
+    
+    /// Forwarding accessor so EqEditWindow can reach the popover
+    var popover: NSPopover? {
+        statusBarController.popover
     }
-
-    AppDelegate.shared = self
-    logger.info("applicationDidFinishLaunching")
-    AudioEngine.shared.start()
-    setupEngineDeviceCallback()
-    setupStatusItem()
-    setupOutputDetector()
-  }
-
-  func applicationWillTerminate(_: Notification) {
-    ViPERState.shared.saveSettings()
-    AudioOutputDetector.shared.stop()
-    AudioEngine.shared.stop()
-  }
-
-  private func setupStatusItem() {
-    statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-
-    if let button = statusItem?.button {
-      button.image = makeViperIcon()
-      button.action = #selector(togglePopover)
-      button.target = self
+    
+    func applicationDidFinishLaunching(_: Notification) {
+        // Prevent multiple instances
+        let runningApps = NSRunningApplication.runningApplications(
+            withBundleIdentifier: Bundle.main.bundleIdentifier ?? ""
+        )
+        if runningApps.count > 1 {
+            logger.warning("Another instance is already running, terminating.")
+            NSApp.terminate(nil)
+            return
+        }
+        
+        AppDelegate.shared = self
+        logger.info("applicationDidFinishLaunching")
+        
+        // Start audio engine, then init state (syncs isEnabled → processingEnabled)
+        startAudioEngineWithRetry()
+        _ = ViPERState.shared
+        setupEngineDeviceCallback()
+        
+        // Setup menu bar
+        statusBarController.setup()
+        
+        // Setup output detection
+        setupOutputDetector()
     }
-
-    let pop = NSPopover()
-    pop.contentSize = NSSize(width: 340, height: 560)
-    pop.behavior = .transient
-    pop.contentViewController = NSHostingController(rootView: PopoverContentView())
-    popover = pop
-  }
-
-  private func setupOutputDetector() {
-    let detector = AudioOutputDetector.shared
-    detector.onOutputTypeChanged = { newType in
-      ViPERState.shared.handleDeviceTypeChange(newType)
+    
+    func applicationWillTerminate(_: Notification) {
+        ViPERState.shared.saveSettings()
+        AudioOutputDetector.shared.stop()
+        AudioEngine.shared.stop()
     }
-    detector.start()
-  }
-
-  private func setupEngineDeviceCallback() {
-    AudioEngine.shared.onOutputDeviceChanged = {
-      AudioOutputDetector.shared.checkAndNotify()
-      ViPERState.shared.refreshDriverStatus()
+    
+    private func setupOutputDetector() {
+        let detector = AudioOutputDetector.shared
+        detector.onOutputTypeChanged = { newType in
+            ViPERState.shared.handleDeviceTypeChange(newType)
+        }
+        detector.start()
     }
-  }
-
-  @objc private func togglePopover() {
-    guard let popover, let button = statusItem?.button else { return }
-    if popover.isShown {
-      popover.performClose(nil)
-    } else {
-      popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
-      popover.contentViewController?.view.window?.makeKey()
+    
+    private func setupEngineDeviceCallback() {
+        AudioEngine.shared.onOutputDeviceChanged = {
+            ViPERState.shared.handlePhysicalOutputChanged()
+            AudioOutputDetector.shared.checkAndNotify()
+            ViPERState.shared.refreshDriverStatus()
+        }
     }
-  }
-
-  private func makeViperIcon() -> NSImage {
-    let size = NSSize(width: 18, height: 18)
-    let image = NSImage(size: size, flipped: false) { rect in
-      let path = NSBezierPath()
-      let sx = rect.width / 48.0
-      let sy = rect.height / 48.0
-      let ox: CGFloat = 4.0 * sx
-      let flipY = { (y: CGFloat) -> CGFloat in rect.height - y * sy }
-
-      path.move(to: NSPoint(x: ox + 35.56 * sx, y: flipY(8)))
-      path.line(to: NSPoint(x: ox + 27.41 * sx, y: flipY(27.72)))
-      path.line(to: NSPoint(x: ox + 19.29 * sx, y: flipY(8.01)))
-      path.line(to: NSPoint(x: ox + 19.27 * sx, y: flipY(8.03)))
-      path.line(to: NSPoint(x: ox + 8.0 * sx, y: flipY(8.03)))
-      path.line(to: NSPoint(x: ox + 24.09 * sx, y: flipY(44.01)))
-      path.line(to: NSPoint(x: ox + 40.0 * sx, y: flipY(8.04)))
-      path.close()
-
-      NSColor.black.setFill()
-      path.fill()
-      return true
+    
+    /// Driver SHM may appear shortly after coreaudiod loads — retry engine start.
+    private func startAudioEngineWithRetry() {
+        AudioEngine.shared.start()
+        guard !AudioEngine.shared.isRunning else { return }
+        
+        for delay in [2.0, 4.0, 6.0] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                guard !AudioEngine.shared.isRunning else { return }
+                logger.info("Retrying AudioEngine.start() after \(delay)s")
+                AudioEngine.shared.start()
+                if AudioEngine.shared.isRunning {
+                    ViPERState.shared.refreshDriverStatus()
+                }
+            }
+        }
     }
-    image.isTemplate = true
-    return image
-  }
 }

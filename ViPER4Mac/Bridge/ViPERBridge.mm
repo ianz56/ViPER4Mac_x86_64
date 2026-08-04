@@ -1,4 +1,4 @@
-//ViPER4Mac/Bridge/ViPERBridge.mm
+// ViPER4Mac/Bridge/ViPERBridge.mm
 
 #import "ViPERBridge.h"
 #include "viper/ViPER.h"
@@ -18,12 +18,12 @@
 }
 
 - (void)processAudio:(float *)buffer frameCount:(uint32_t)frameCount {
-  // CRITICAL: No std::vector here! No allocations allowed in RT thread!
-  os_unfair_lock_lock(&_lock);
-  
-  // Directly pass the pointer to the C++ engine
+  // Try-lock: if UI is updating params, pass audio through unprocessed rather
+  // than blocking the realtime thread.
+  if (!os_unfair_lock_trylock(&_lock)) {
+    return;
+  }
   _engine.process(buffer, frameCount);
-  
   os_unfair_lock_unlock(&_lock);
 }
 

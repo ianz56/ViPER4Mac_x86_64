@@ -7,3 +7,9 @@ DerivedData/
 progress.txt
 terminal_orders.txt
 current_issues.txt
+.icon_backup/
+.vscode/
+*_ref.txt
+ViperMAC_ref.txt
+VIPERDRIVER_REF.txt
+ViPERDriver.txt
