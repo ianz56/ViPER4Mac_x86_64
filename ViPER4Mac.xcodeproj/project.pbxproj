@@ -182,7 +182,6 @@
 		B0DB3A042FE6259F001B8A4A /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39CC2FE6231C001B8A4A /* Theme.swift */; };
 		B0DB3A052FE6259F001B8A4A /* FileLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39CE2FE6231C001B8A4A /* FileLogger.swift */; };
 		B0DB3A062FE6259F001B8A4A /* SafeSubscript.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39CF2FE6231C001B8A4A /* SafeSubscript.swift */; };
-		B0DB3A072FE6259F001B8A4A /* Info.plist in Sources */ = {isa = PBXBuildFile; fileRef = B0DB39D12FE6231C001B8A4A /* Info.plist */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -1190,7 +1189,6 @@
 				B0DB3A042FE6259F001B8A4A /* Theme.swift in Sources */,
 				B0DB3A052FE6259F001B8A4A /* FileLogger.swift in Sources */,
 				B0DB3A062FE6259F001B8A4A /* SafeSubscript.swift in Sources */,
-				B0DB3A072FE6259F001B8A4A /* Info.plist in Sources */,
 				B0DB39ED2FE62591001B8A4A /* Checksums.swift in Sources */,
 				B0DB39EE2FE62591001B8A4A /* ProfileFileManager.swift in Sources */,
 				B0DB39EF2FE62591001B8A4A /* WavDecoder.swift in Sources */,
