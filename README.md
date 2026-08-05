@@ -26,21 +26,21 @@ system audio, applies ViPER effects in real-time, and routes the result to the o
 
 ## Requirements
 
-- macOS Sequoia or later with Apple Silicon
+- macOS Sequoia or later with an Intel (x86_64) Mac
 - Tested on macOS Sequoia 15.7.4
 
 ## Installation
 
 ### Package Installer
 
-Download the `ViPER4Mac.pkg` installer from the [Releases](https://github.com/likelikeslike/ViPER4Mac/releases) page and run it. Follow the prompts to complete installation.
+Download the `ViPER4Mac-*.pkg` installer from the [Releases](https://github.com/amrelhossieny/ViPER4Mac_x86_64/releases) page, double-click it, and follow the prompts to complete installation.
 
 ### From source
 
 - Xcode with command line tools required
 
 ```bash
-git clone --recursive https://github.com/likelikeslike/ViPER4Mac.git && cd ViPER4Mac
+git clone --recursive https://github.com/amrelhossieny/ViPER4Mac_x86_64.git && cd ViPER4Mac_x86_64
 make install
 ```
 
