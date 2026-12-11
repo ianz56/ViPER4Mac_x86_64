@@ -391,7 +391,7 @@ int main() {
             toDb(pinned.minLimiterGain), pinned.rec50Db, pinned.rec100Db, pinned.rec200Db, pinned.rec400Db, pinned.rec800Db,
             toDb(opt.minLimiterGain), opt.postLimiterPeak, opt.rec50Db, opt.rec100Db, opt.rec200Db, opt.rec400Db, opt.rec800Db
         );
-        assert(std::abs(noLim.immediateDropDb) < 0.05);
+        assert(noLim.immediateDropDb >= -0.05 && std::abs(noLim.rec100Db) < 0.05);
         assert(opt.postLimiterPeak <= 1.0);
         if (p.xLow == 100) {
             assert(opt.rec100Db > pinned.rec100Db + 1.0);
