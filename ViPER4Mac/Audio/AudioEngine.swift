@@ -34,6 +34,7 @@ final class AudioEngine {
     
     /// Serializes all output device reconfiguration work.
     let deviceSwitchQueue = DispatchQueue(label: "com.viper4mac.deviceSwitch", qos: .userInitiated)
+    let deviceSwitchQueueKey = DispatchSpecificKey<Bool>()
     var deviceSwitchInProgress = false
     
     /// User picked a non-ViPER device in macOS Sound settings — stop reclaiming ViPER.
@@ -76,7 +77,6 @@ final class AudioEngine {
     var lastError: String?
     var shmConnected = false
     var ringDropCount: UInt64 = 0
-    var shmUnderrunCount: UInt64 = 0
     var ringThrottleCount: UInt64 = 0
     
     // MARK: - Ring Buffer
@@ -92,6 +92,7 @@ final class AudioEngine {
     var sharedRingPtr: UnsafeMutableRawPointer?
     var sharedMappedSize: Int = 0
     var sharedRingInode: UInt64 = 0
+    var sharedMemoryMonitor: DispatchSourceTimer?
     
     // MARK: - DSP temp buffer
     var dspTempBuffer: UnsafeMutablePointer<Float>?
@@ -114,16 +115,12 @@ final class AudioEngine {
     var isConverterActive = false
     
     var srcBuffer: UnsafeMutablePointer<Float>?
+    // Owned by the render callback; control-plane resets happen only after stopping AUHAL.
     var srcBufferFrames: Int = 0
     var srcBufferCapacity: Int = 8192
-    var srcLock = os_unfair_lock()
-    
-    // MARK: - Ring-level PLL
-    var pllDriftAccumulator: Int = 0
-    let pllTargetFrames: Int = 3072
-    let pllDeadband: Int = 512
-    let pllCorrectionInterval: Int = 100
-    var pllCallbacksSinceLastCorrection: Int = 0
+    var converterInputBuffer: UnsafeMutablePointer<Float>?
+    var renderVolume: Float = 1.0
+    var renderMuted = false
     
     /// Monotonic ms timestamp — safe for RT thread (no allocations).
     var lastNonSilentTime: UInt64 = 0
@@ -134,6 +131,7 @@ final class AudioEngine {
     
     private init() {
         mach_timebase_info(&rtTimebaseInfo)
+        deviceSwitchQueue.setSpecific(key: deviceSwitchQueueKey, value: true)
         
         let totalSamples = ringCapacityFrames * Int(channelCount)
         ringBuffer = UnsafeMutablePointer<Float>.allocate(capacity: totalSamples)
@@ -146,6 +144,9 @@ final class AudioEngine {
         let srcSamples = srcBufferCapacity * Int(channelCount)
         srcBuffer = UnsafeMutablePointer<Float>.allocate(capacity: srcSamples)
         srcBuffer?.initialize(repeating: 0.0, count: srcSamples)
+
+        converterInputBuffer = UnsafeMutablePointer<Float>.allocate(capacity: srcSamples)
+        converterInputBuffer?.initialize(repeating: 0.0, count: srcSamples)
     }
     
     deinit {
@@ -153,6 +154,7 @@ final class AudioEngine {
         ringBuffer?.deallocate()
         dspTempBuffer?.deallocate()
         srcBuffer?.deallocate()
+        converterInputBuffer?.deallocate()
         if let conv = audioConverter {
             AudioConverterDispose(conv)
         }
@@ -237,12 +239,26 @@ final class AudioEngine {
         inputBufferFrameSize = getBufferFrameSize(for: inputDeviceID)
         
         let matchedRate = matchSampleRates()
+        guard matchedRate > 0 else {
+            if lastError == nil {
+                lastError = "Could not determine a synchronized virtual stream format."
+            }
+            unmapSharedMemory()
+            logger.error(lastError!)
+            return
+        }
         viperBridge.setSamplingRate(UInt32(matchedRate))
         logger.info("Start: matchedRate=\(matchedRate) bufferFrames=\(inputBufferFrameSize)")
         
         let outputRate = getSampleRate(for: outputDeviceID)
+        guard outputRate > 0 else {
+            lastError = "Could not read the physical output sample rate."
+            unmapSharedMemory()
+            logger.error(lastError!)
+            return
+        }
         
-        inputASBD.mSampleRate = matchedRate
+        inputASBD.mSampleRate = outputRate
         inputASBD.mFormatID = kAudioFormatLinearPCM
         inputASBD.mFormatFlags =
             kAudioFormatFlagIsFloat | kAudioFormatFlagsNativeEndian | kAudioFormatFlagIsPacked
@@ -252,7 +268,11 @@ final class AudioEngine {
         inputASBD.mFramesPerPacket = 1
         inputASBD.mBytesPerPacket = inputASBD.mBytesPerFrame
         
-        setupAudioConverter(inputRate: matchedRate, outputRate: outputRate)
+        guard setupAudioConverter(inputRate: matchedRate, outputRate: outputRate) else {
+            unmapSharedMemory()
+            logger.error(lastError ?? "AudioConverter initialization failed")
+            return
+        }
         
         guard setupOutputUnit() else {
             lastError = "Output AUHAL setup failed"
@@ -260,6 +280,7 @@ final class AudioEngine {
             unmapSharedMemory()
             return
         }
+        logAudioFormatDiagnostics(stage: "start")
         
         settingDevice = true
         _ = setDefaultOutputDevice(inputDeviceID)
@@ -285,6 +306,8 @@ final class AudioEngine {
         }
         
         isRunning = true
+        startSharedMemoryMonitor()
+        logAudioBufferDiagnostics()
         refreshTrackedOutputDevices()
         installDeviceListListener()
         installVolumeListeners()
@@ -294,7 +317,17 @@ final class AudioEngine {
     }
     
     func stop() {
+        if DispatchQueue.getSpecific(key: deviceSwitchQueueKey) == true {
+            stopOnDeviceSwitchQueue()
+        } else {
+            deviceSwitchQueue.sync { stopOnDeviceSwitchQueue() }
+        }
+    }
+
+    private func stopOnDeviceSwitchQueue() {
         guard isRunning else { return }
+        stopSharedMemoryMonitor()
+        isRunning = false
         try? FileManager.default.removeItem(atPath: "/tmp/viper4mac.pid")
         logger.info("Removed PID file")
         
@@ -328,17 +361,12 @@ final class AudioEngine {
         ringWritePos = 0
         ringReadPos = 0
         
-        os_unfair_lock_lock(&srcLock)
         srcBufferFrames = 0
-        pllDriftAccumulator = 0
-        pllCallbacksSinceLastCorrection = 0
-        os_unfair_lock_unlock(&srcLock)
         
         inputCallbackCount = 0
         outputCallbackCount = 0
         shmConnected = false
         
-        isRunning = false
         logger.info("Audio engine stopped, restored output to device \(restoreDevice)")
     }
     

@@ -172,9 +172,16 @@ extension AudioEngine {
         if deviceSwitchInProgress { return }
         deviceSwitchInProgress = true
         defer { deviceSwitchInProgress = false }
+        lastError = nil
         
         let oldName = getDeviceName(outputDeviceID)
         let newName = getDeviceName(newDevice)
+        let newOutputRate = getSampleRate(for: newDevice)
+        guard newOutputRate > 0 else {
+            lastError = "Could not read the sample rate for \(newName)"
+            logger.error(lastError!)
+            return
+        }
         logger.info("Switching output: \(oldName) -> \(newName)")
         
         if outputDeviceID != kAudioObjectUnknown {
@@ -193,38 +200,41 @@ extension AudioEngine {
         outputDeviceID = newDevice
         
         let matchedRate = matchSampleRates()
+        guard matchedRate > 0 else {
+            failOutputReconfiguration(
+                lastError ?? "Could not determine a synchronized virtual stream format."
+            )
+            return
+        }
         viperBridge.setSamplingRate(UInt32(matchedRate))
-        inputASBD.mSampleRate = matchedRate
+        inputASBD.mSampleRate = newOutputRate
         
         inputBufferFrameSize = getBufferFrameSize(for: inputDeviceID)
         
-        let outputRate = getSampleRate(for: outputDeviceID)
-        setupAudioConverter(inputRate: matchedRate, outputRate: outputRate)
+        let outputRate = newOutputRate
+        guard setupAudioConverter(inputRate: matchedRate, outputRate: outputRate) else {
+            failOutputReconfiguration(lastError ?? "AudioConverter initialization failed")
+            return
+        }
         
         guard setupOutputUnit() else {
-            lastError = "Failed to setup output unit for \(newName)"
-            logger.error(lastError!)
+            failOutputReconfiguration("Failed to setup output unit for \(newName)")
             return
         }
-        
-        let status = AudioOutputUnitStart(outputUnit!)
-        if status != noErr {
-            lastError = "Failed to start output unit: \(status)"
-            logger.error(lastError!)
-            disposeOutputUnit()
-            return
-        }
+        logAudioFormatDiagnostics(stage: "output switch")
         
         os_unfair_lock_lock(&ringLock)
         ringWritePos = 0
         ringReadPos = 0
         os_unfair_lock_unlock(&ringLock)
-        
-        os_unfair_lock_lock(&srcLock)
         srcBufferFrames = 0
-        os_unfair_lock_unlock(&srcLock)
-        pllDriftAccumulator = 0
-        pllCallbacksSinceLastCorrection = 0
+
+        let status = AudioOutputUnitStart(outputUnit!)
+        if status != noErr {
+            disposeOutputUnit()
+            failOutputReconfiguration("Failed to start output unit: \(status)")
+            return
+        }
         
         if processingEnabled && !userBypassedViPERRouting {
             settingDevice = true
@@ -234,13 +244,29 @@ extension AudioEngine {
             _ = setDefaultSystemOutputDevice(inputDeviceID)
             settingDevice = false
         }
-        
+
         DispatchQueue.main.async { [weak self] in
             self?.onOutputDeviceChanged?()
         }
         logger.info(
             "Output re-routed to \(newName) matchedRate=\(matchedRate) outputRate=\(outputRate) converter=\(isConverterActive)"
         )
+    }
+
+    func failOutputReconfiguration(_ message: String) {
+        lastError = message
+        logger.error(message)
+        stopSharedMemoryMonitor()
+        isRunning = false
+        disposeOutputUnit()
+        disposeAudioConverter()
+        removeDeviceListListener()
+        removeVolumeListeners()
+        unmapSharedMemory()
+        settingDevice = true
+        _ = setDefaultOutputDevice(outputDeviceID)
+        _ = setDefaultSystemOutputDevice(outputDeviceID)
+        settingDevice = false
     }
     
     @discardableResult
@@ -249,47 +275,66 @@ extension AudioEngine {
         let currentVirtualRate = getSampleRate(for: inputDeviceID)
         
         logger.info("matchSampleRates: outputRate=\(outputRate) currentVirtualRate=\(currentVirtualRate)")
+        guard outputRate > 0, currentVirtualRate > 0 else {
+            lastError = "Unable to read a valid virtual or physical nominal sample rate."
+            logger.error(lastError!)
+            return 0
+        }
         
         if abs(currentVirtualRate - outputRate) < 1.0 {
-            logger.info("matchSampleRates: already matched at \(outputRate)")
-            Thread.sleep(forTimeInterval: 0.1)
-            return outputRate
+            logger.info("matchSampleRates: nominal rates already match at \(outputRate)")
+        } else {
+            var propAddr = AudioObjectPropertyAddress(
+                mSelector: kAudioDevicePropertyNominalSampleRate,
+                mScope: kAudioObjectPropertyScopeGlobal,
+                mElement: kAudioObjectPropertyElementMain
+            )
+            var rate = outputRate
+            let setStatus = AudioObjectSetPropertyData(
+                inputDeviceID, &propAddr, 0, nil,
+                UInt32(MemoryLayout<Float64>.size), &rate
+            )
+            if setStatus != noErr {
+                logger.error("matchSampleRates: SetPropertyData failed status=\(setStatus)")
+            }
         }
         
-        var propAddr = AudioObjectPropertyAddress(
-            mSelector: kAudioDevicePropertyNominalSampleRate,
-            mScope: kAudioObjectPropertyScopeGlobal,
-            mElement: kAudioObjectPropertyElementMain
-        )
-        var rate = outputRate
-        let setStatus = AudioObjectSetPropertyData(
-            inputDeviceID, &propAddr, 0, nil,
-            UInt32(MemoryLayout<Float64>.size), &rate
-        )
-        
-        if setStatus != noErr {
-            logger.error("matchSampleRates: SetPropertyData failed status=\(setStatus)")
-            return currentVirtualRate
-        }
-        
-        var verifiedRate = currentVirtualRate
         let deadline = Date().addingTimeInterval(0.5)
+        var streamFormats: [(streamID: AudioStreamID, physical: AudioStreamBasicDescription, virtual: AudioStreamBasicDescription)] = []
         while Date() < deadline {
-            verifiedRate = getSampleRate(for: inputDeviceID)
-            if abs(verifiedRate - outputRate) < 1.0 { break }
+            streamFormats = getOutputStreamFormats(for: inputDeviceID)
+            if !streamFormats.isEmpty,
+               streamFormats.allSatisfy({
+                   abs($0.physical.mSampleRate - $0.virtual.mSampleRate) < 1.0
+                       && abs($0.physical.mSampleRate - outputRate) < 1.0
+               })
+            {
+                break
+            }
             Thread.sleep(forTimeInterval: 0.02)
         }
         
-        Thread.sleep(forTimeInterval: 0.2)
-        verifiedRate = getSampleRate(for: inputDeviceID)
-        
-        if abs(verifiedRate - outputRate) > 1.0 {
-            logger.error("matchSampleRates: rate mismatch verified=\(verifiedRate) wanted=\(outputRate)")
-        } else {
-            logger.info("matchSampleRates: stable at \(verifiedRate)")
+        guard let effectiveRate = streamFormats.first?.physical.mSampleRate,
+              effectiveRate.isFinite, effectiveRate > 0,
+              streamFormats.allSatisfy({
+                  abs($0.physical.mSampleRate - $0.virtual.mSampleRate) < 1.0
+                      && abs($0.physical.mSampleRate - effectiveRate) < 1.0
+              })
+        else {
+            lastError = "Virtual device physical and virtual stream formats are missing or inconsistent."
+            logger.error(lastError!)
+            return 0
         }
-        
-        return verifiedRate
+
+        if abs(effectiveRate - outputRate) > 1.0 {
+            logger.warning(
+                "matchSampleRates: stream format remains at \(effectiveRate) Hz; output is \(outputRate) Hz, using sample-rate conversion"
+            )
+        } else {
+            logger.info("matchSampleRates: nominal and stream formats synchronized at \(effectiveRate) Hz")
+        }
+
+        return effectiveRate
     }
 }
 
