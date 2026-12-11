@@ -93,32 +93,44 @@ extension AudioEngine {
             if diagnosticTicks % 30 == 0 {
                 self.logAudioBufferDiagnostics()
             }
-            var st = stat()
-            let statStatus = stat(VIPER_SHM_PATH, &st)
-            guard statStatus != 0 || UInt64(st.st_ino) != self.sharedRingInode else { return }
-
-            guard let unit = self.outputUnit else { return }
-            logger.warning("Shared-memory ring changed; remapping outside the render callback")
-            AudioOutputUnitStop(unit)
-            self.unmapSharedMemory()
-            let mapped = self.mapSharedMemory()
-            if !mapped {
-                self.lastError = "Shared-memory ring remap failed"
-                logger.error(self.lastError!)
-                return
-            }
-
-            let status = AudioOutputUnitStart(unit)
-            if status != noErr {
-                self.failOutputReconfiguration(
-                    "AudioOutputUnitStart after ring remap failed: \(status)"
-                )
-            } else {
-                self.lastError = nil
-            }
+            self.remapSharedMemoryOnDeviceSwitchQueue()
         }
         sharedMemoryMonitor = timer
         timer.resume()
+    }
+
+    func requestSharedMemoryRemap() {
+        deviceSwitchQueue.async { [weak self] in
+            self?.remapSharedMemoryOnDeviceSwitchQueue(force: true)
+        }
+    }
+
+    func remapSharedMemoryOnDeviceSwitchQueue(force: Bool = false) {
+        guard isRunning else { return }
+        var st = stat()
+        let statStatus = stat(VIPER_SHM_PATH, &st)
+        let inodeChanged = statStatus != 0 || UInt64(st.st_ino) != sharedRingInode
+        guard force || !shmConnected || inodeChanged else { return }
+
+        guard let unit = outputUnit else { return }
+        logger.warning("Shared-memory ring changed; remapping outside the render callback")
+        AudioOutputUnitStop(unit)
+        unmapSharedMemory()
+        let mapped = mapSharedMemory()
+        if !mapped {
+            lastError = "Shared-memory ring remap failed"
+            logger.error(lastError!)
+            return
+        }
+
+        let status = AudioOutputUnitStart(unit)
+        if status != noErr {
+            failOutputReconfiguration(
+                "AudioOutputUnitStart after ring remap failed: \(status)"
+            )
+        } else {
+            lastError = nil
+        }
     }
 
     func stopSharedMemoryMonitor() {
