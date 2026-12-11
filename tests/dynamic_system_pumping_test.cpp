@@ -249,7 +249,7 @@ RecoveryMetrics measureKickRecovery(
     const size_t shift = useLimiter ? delaySamples : 0;
     auto windowDb = [&](double tStart, double durSec, double refRms) -> double {
         const size_t s0 = static_cast<size_t>(tStart * sr) + shift;
-        const size_t s1 = std::min(frames, s0 + static_cast<size_t>(durSec * sr));
+        const size_t s1 = std::min(static_cast<size_t>(frames), s0 + static_cast<size_t>(durSec * sr));
         return toDb(computeRms(leftOut, s0, s1) / refRms);
     };
 
