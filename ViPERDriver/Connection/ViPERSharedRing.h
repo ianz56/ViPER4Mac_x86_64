@@ -1,5 +1,5 @@
 // ViPERDriver/Connection/ViPERSharedRing.h
-// PURE C HEADER — safe for Swift bridging and C files
+// Shared-memory layout shared by the Swift app, C helpers, and C++ driver.
 
 #pragma once
 
@@ -15,8 +15,8 @@
 typedef struct {
     uint32_t magic;
     uint32_t version;
-    _Atomic uint64_t writePos;
-    _Atomic uint64_t readPos;
+    uint64_t writePos;
+    uint64_t readPos;
     float samples[VIPER_SHM_RING_SAMPLES];
 } ViPERSharedRing;
 

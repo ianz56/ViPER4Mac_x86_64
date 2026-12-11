@@ -23,7 +23,7 @@ extension ViPERState {
                 lastEngineError = nil
             }
         } else if !engine.shmConnected {
-            _ = engine.ensureSharedMemoryMapped()
+            engine.requestSharedMemoryRemap()
         }
     }
     

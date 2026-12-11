@@ -190,10 +190,103 @@ extension AudioEngine {
             mScope: kAudioObjectPropertyScopeGlobal,
             mElement: kAudioObjectPropertyElementMain
         )
-        var sampleRate: Float64 = 48000.0
+        var sampleRate: Float64 = 0
         var dataSize = UInt32(MemoryLayout<Float64>.size)
-        AudioObjectGetPropertyData(deviceID, &propAddr, 0, nil, &dataSize, &sampleRate)
+        let status = AudioObjectGetPropertyData(
+            deviceID, &propAddr, 0, nil, &dataSize, &sampleRate
+        )
+        guard status == noErr, sampleRate.isFinite, sampleRate > 0 else {
+            logger.error("getSampleRate: device=\(deviceID) status=\(status) rate=\(sampleRate)")
+            return 0
+        }
         return sampleRate
+    }
+
+    func getStreamFormat(
+        for streamID: AudioStreamID,
+        selector: AudioObjectPropertySelector
+    ) -> AudioStreamBasicDescription? {
+        var address = AudioObjectPropertyAddress(
+            mSelector: selector,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        var format = AudioStreamBasicDescription()
+        var dataSize = UInt32(MemoryLayout<AudioStreamBasicDescription>.size)
+        let status = AudioObjectGetPropertyData(
+            streamID, &address, 0, nil, &dataSize, &format
+        )
+        guard status == noErr else {
+            logger.error("getStreamFormat: stream=\(streamID) selector=\(selector) status=\(status)")
+            return nil
+        }
+        return format
+    }
+
+    @discardableResult
+    func setStreamFormat(
+        _ format: AudioStreamBasicDescription,
+        for streamID: AudioStreamID,
+        selector: AudioObjectPropertySelector
+    ) -> OSStatus {
+        var address = AudioObjectPropertyAddress(
+            mSelector: selector,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        var mutableFormat = format
+        let status = AudioObjectSetPropertyData(
+            streamID,
+            &address,
+            0,
+            nil,
+            UInt32(MemoryLayout<AudioStreamBasicDescription>.size),
+            &mutableFormat
+        )
+        if status != noErr {
+            logger.error(
+                "setStreamFormat: stream=\(streamID) selector=\(selector) rate=\(format.mSampleRate) status=\(status)"
+            )
+        }
+        return status
+    }
+
+    func getOutputStreamFormats(
+        for deviceID: AudioDeviceID
+    ) -> [(streamID: AudioStreamID, physical: AudioStreamBasicDescription, virtual: AudioStreamBasicDescription)] {
+        var address = AudioObjectPropertyAddress(
+            mSelector: kAudioDevicePropertyStreams,
+            mScope: kAudioObjectPropertyScopeOutput,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        var dataSize: UInt32 = 0
+        let sizeStatus = AudioObjectGetPropertyDataSize(
+            deviceID, &address, 0, nil, &dataSize
+        )
+        guard sizeStatus == noErr else {
+            logger.error("getOutputStreamFormats: device=\(deviceID) size status=\(sizeStatus)")
+            return []
+        }
+
+        let count = Int(dataSize) / MemoryLayout<AudioStreamID>.stride
+        guard count > 0 else { return [] }
+        var streamIDs = [AudioStreamID](repeating: 0, count: count)
+        let readStatus = AudioObjectGetPropertyData(
+            deviceID, &address, 0, nil, &dataSize, &streamIDs
+        )
+        guard readStatus == noErr else {
+            logger.error("getOutputStreamFormats: device=\(deviceID) read status=\(readStatus)")
+            return []
+        }
+
+        return streamIDs.compactMap { streamID in
+            guard let physical = getStreamFormat(
+                for: streamID, selector: kAudioStreamPropertyPhysicalFormat
+            ), let virtual = getStreamFormat(
+                for: streamID, selector: kAudioStreamPropertyVirtualFormat
+            ) else { return nil }
+            return (streamID, physical, virtual)
+        }
     }
     
     func getDeviceName(_ deviceID: AudioDeviceID) -> String {

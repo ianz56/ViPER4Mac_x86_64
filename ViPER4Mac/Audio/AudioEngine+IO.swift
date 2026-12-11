@@ -82,31 +82,62 @@ extension AudioEngine {
         return false
     }
     
-    /// Re-map if the driver recreated the SHM file (inode changed) or header is stale.
-    @discardableResult
-    func ensureSharedMemoryMapped() -> Bool {
-        if sharedRingPtr == nil { return mapSharedMemory() }
-        
-        var st = stat()
-        if stat(VIPER_SHM_PATH, &st) != 0 {
-            shmConnected = false
-            return false
+    func startSharedMemoryMonitor() {
+        stopSharedMemoryMonitor()
+        let timer = DispatchSource.makeTimerSource(queue: deviceSwitchQueue)
+        timer.schedule(deadline: .now() + 1, repeating: 1)
+        var diagnosticTicks = 0
+        timer.setEventHandler { [weak self] in
+            guard let self, self.isRunning else { return }
+            diagnosticTicks += 1
+            if diagnosticTicks % 30 == 0 {
+                self.logAudioBufferDiagnostics()
+            }
+            self.remapSharedMemoryOnDeviceSwitchQueue()
         }
-        
-        if UInt64(st.st_ino) != sharedRingInode {
-            logger.info("ensureSHM: inode changed — remapping")
-            return mapSharedMemory()
-        }
-        
-        if let ring = sharedRing, !viper_shm_header_valid(ring) {
-            logger.info("ensureSHM: header invalid — remapping")
-            return mapSharedMemory()
-        }
-        
-        shmConnected = true
-        return true
+        sharedMemoryMonitor = timer
+        timer.resume()
     }
-    
+
+    func requestSharedMemoryRemap() {
+        deviceSwitchQueue.async { [weak self] in
+            self?.remapSharedMemoryOnDeviceSwitchQueue(force: true)
+        }
+    }
+
+    func remapSharedMemoryOnDeviceSwitchQueue(force: Bool = false) {
+        guard isRunning else { return }
+        var st = stat()
+        let statStatus = stat(VIPER_SHM_PATH, &st)
+        let inodeChanged = statStatus != 0 || UInt64(st.st_ino) != sharedRingInode
+        guard force || !shmConnected || inodeChanged else { return }
+
+        guard let unit = outputUnit else { return }
+        logger.warning("Shared-memory ring changed; remapping outside the render callback")
+        AudioOutputUnitStop(unit)
+        unmapSharedMemory()
+        let mapped = mapSharedMemory()
+        if !mapped {
+            lastError = "Shared-memory ring remap failed"
+            logger.error(lastError!)
+            return
+        }
+
+        let status = AudioOutputUnitStart(unit)
+        if status != noErr {
+            failOutputReconfiguration(
+                "AudioOutputUnitStart after ring remap failed: \(status)"
+            )
+        } else {
+            lastError = nil
+        }
+    }
+
+    func stopSharedMemoryMonitor() {
+        sharedMemoryMonitor?.cancel()
+        sharedMemoryMonitor = nil
+    }
+
     func unmapSharedMemory() {
         if let ptr = sharedRingPtr {
             munmap(ptr, sharedMappedSize)
@@ -122,32 +153,22 @@ extension AudioEngine {
     /// Reads up to `frameCount` frames from the driver SHM ring, applies DSP and volume.
     /// Returns the number of frames written to `outBuffer` (remainder should be silence).
     func pullProcessedFrames(into outBuffer: UnsafeMutablePointer<Float>, frameCount: Int) -> Int {
-        guard ensureSharedMemoryMapped(), let ring = sharedRing else { return 0 }
+        guard let ring = sharedRing else { return 0 }
         
         let ch = Int(channelCount)
-        let ringCapacity = Int(VIPER_SHM_RING_SAMPLES)
-        let wp = Int(viper_shm_load_write_pos(ring) % UInt64(ringCapacity))
-        let rp = Int(viper_shm_load_read_pos(ring) % UInt64(ringCapacity))
-        let samplesBase = UnsafeMutableRawPointer(ring)
-            .advanced(by: MemoryLayout<UInt32>.size * 2 + MemoryLayout<UInt64>.size * 2)
-            .assumingMemoryBound(to: Float.self)
-        
-        let availSamples = wp >= rp ? wp - rp : ringCapacity - rp + wp
+        let wp = viper_shm_load_write_pos(ring)
+        let rp = viper_shm_load_read_pos(ring)
+        let availSamples = Int(viper_shm_used_samples(wp, rp))
         let availFrames = availSamples / ch
         guard availFrames > 0, let tempBuf = dspTempBuffer else { return 0 }
         
         let framesToRead = min(frameCount, availFrames, dspTempBufferFrames)
-        let samplesToRead = framesToRead * ch
-        
-        let readStart = rp
-        for i in 0 ..< samplesToRead {
-            tempBuf[i] = samplesBase[(readStart + i) % ringCapacity]
-        }
-        let newRp = (rp + samplesToRead) % ringCapacity
-        viper_shm_store_read_pos(ring, UInt64(newRp))
+        let framesRead = Int(viper_shm_read_frames(ring, tempBuf, UInt32(framesToRead)))
+        guard framesRead > 0 else { return 0 }
+        let samplesRead = framesRead * ch
         
         var maxSample: Float = 0.0
-        for i in 0 ..< samplesToRead {
+        for i in 0 ..< samplesRead {
             let s = abs(tempBuf[i])
             if s > maxSample { maxSample = s }
         }
@@ -155,31 +176,48 @@ extension AudioEngine {
             lastNonSilentTime = monotonicTimeMs()
         }
         
-        if processingEnabled {
-            viperBridge.processAudio(tempBuf, frameCount: UInt32(framesToRead))
+        _ = viperBridge.processAudio(tempBuf, frameCount: UInt32(framesRead))
+        
+        if os_unfair_lock_trylock(&volumeLock) {
+            renderVolume = currentVolume
+            renderMuted = currentlyMuted
+            os_unfair_lock_unlock(&volumeLock)
         }
         
-        os_unfair_lock_lock(&volumeLock)
-        let vol = currentVolume
-        let muted = currentlyMuted
-        os_unfair_lock_unlock(&volumeLock)
-        
-        let linearGain: Float = muted ? 0.0 : vol
+        let linearGain: Float = renderMuted ? 0.0 : renderVolume
         let gain: Float = linearGain * linearGain
         if gain < 0.9999 {
-            for i in 0 ..< samplesToRead {
+            for i in 0 ..< samplesRead {
                 tempBuf[i] *= gain
             }
         }
         
-        memcpy(outBuffer, tempBuf, samplesToRead * MemoryLayout<Float>.size)
-        return framesToRead
+        if outBuffer != tempBuf {
+            memcpy(outBuffer, tempBuf, samplesRead * MemoryLayout<Float>.size)
+        }
+        return framesRead
+    }
+
+    func logAudioBufferDiagnostics() {
+        var occupancyFrames = 0
+        if let ring = sharedRing {
+            let sampleCount = Int(viper_shm_used_samples(
+                viper_shm_load_write_pos(ring),
+                viper_shm_load_read_pos(ring)
+            ))
+            occupancyFrames = sampleCount / Int(channelCount)
+        }
+        logger.info(
+            "Audio runtime: ringOccupancy=\(occupancyFrames)/\(VIPER_SHM_RING_FRAMES) frames underruns=\(viperBridge.getUnderrunCount()) DSP processed=\(viperBridge.getProcessedBlockCount()) lockBypassed=\(viperBridge.getBypassedBlockCount()) disabled=\(viperBridge.getDisabledBlockCount())"
+        )
     }
     
     /// Feeds the SRC staging buffer from SHM (used when sample rates differ).
     func feedSrcBufferFromSHM(maxFrames: Int) {
-        guard let tempBuf = dspTempBuffer else { return }
-        let pulled = pullProcessedFrames(into: tempBuf, frameCount: maxFrames)
+        let spaceFrames = srcBufferCapacity - srcBufferFrames
+        let framesToPull = min(maxFrames, spaceFrames)
+        guard framesToPull > 0, let tempBuf = dspTempBuffer else { return }
+        let pulled = pullProcessedFrames(into: tempBuf, frameCount: framesToPull)
         if pulled > 0 {
             appendToSrcBuffer(tempBuf, frameCount: pulled)
         }
@@ -276,20 +314,59 @@ extension AudioEngine {
         }
     }
     
+    func logAudioFormatDiagnostics(stage: String) {
+        let virtualRate = getSampleRate(for: inputDeviceID)
+        let outputRate = getSampleRate(for: outputDeviceID)
+        logger.info(
+            "Audio formats (\(stage)): virtualDevice=\(inputDeviceID) nominal=\(virtualRate) Hz; physicalDevice=\(outputDeviceID) name=\(getDeviceName(outputDeviceID)) nominal=\(outputRate) Hz"
+        )
+
+        for (deviceID, label) in [(inputDeviceID, "virtual"), (outputDeviceID, "physical")] {
+            for format in getOutputStreamFormats(for: deviceID) {
+                logger.info(
+                    "Audio formats (\(stage)): \(label) stream=\(format.streamID) physical={\(describeAudioFormat(format.physical))} virtual={\(describeAudioFormat(format.virtual))}"
+                )
+            }
+        }
+
+        guard let unit = outputUnit else { return }
+        var clientFormat = AudioStreamBasicDescription()
+        var dataSize = UInt32(MemoryLayout<AudioStreamBasicDescription>.size)
+        let status = AudioUnitGetProperty(
+            unit,
+            kAudioUnitProperty_StreamFormat,
+            kAudioUnitScope_Input,
+            kOutputBus,
+            &clientFormat,
+            &dataSize
+        )
+        if status == noErr {
+            logger.info(
+                "Audio formats (\(stage)): AUHAL client={\(describeAudioFormat(clientFormat))} DSP=\(viperBridge.getSamplingRate()) Hz"
+            )
+        } else {
+            logger.error("Audio formats (\(stage)): AUHAL client format query failed status=\(status)")
+        }
+    }
+
     // MARK: - AudioConverter
     
-    func setupAudioConverter(inputRate: Float64, outputRate: Float64) {
+    func setupAudioConverter(inputRate: Float64, outputRate: Float64) -> Bool {
         disposeAudioConverter()
         
         converterInputRate = inputRate
         converterOutputRate = outputRate
+
+        guard inputRate.isFinite, inputRate > 0, outputRate.isFinite, outputRate > 0 else {
+            lastError = "Cannot configure audio conversion with an invalid sample rate."
+            logger.error(lastError!)
+            return false
+        }
         
         if abs(inputRate - outputRate) < 1.0 {
             isConverterActive = false
-            logger.info(
-                "AudioConverter: rates match (\(inputRate) Hz) — direct ring path with PLL"
-            )
-            return
+            logger.info("AudioConverter: rates match (\(inputRate) Hz) — direct ring path")
+            return true
         }
         
         var srcASBD = AudioStreamBasicDescription()
@@ -308,9 +385,10 @@ extension AudioEngine {
         
         let status = AudioConverterNew(&srcASBD, &dstASBD, &audioConverter)
         if status != noErr {
-            logger.error("AudioConverter: New failed status=\(status)")
+            lastError = "AudioConverter initialization failed: \(status)"
+            logger.error(lastError!)
             isConverterActive = false
-            return
+            return false
         }
         
         var quality = UInt32(kAudioConverterQuality_Max)
@@ -323,6 +401,7 @@ extension AudioEngine {
         
         isConverterActive = true
         logger.info("AudioConverter: ACTIVE \(inputRate) → \(outputRate) Hz")
+        return true
     }
     
     func disposeAudioConverter() {
@@ -396,7 +475,6 @@ extension AudioEngine {
         guard let buf = srcBuffer else { return }
         let ch = Int(channelCount)
         
-        os_unfair_lock_lock(&srcLock)
         let spaceFrames = srcBufferCapacity - srcBufferFrames
         let framesActual = min(frameCount, spaceFrames)
         if framesActual < frameCount {
@@ -407,7 +485,6 @@ extension AudioEngine {
             memcpy(buf + dstOffset, data, framesActual * ch * MemoryLayout<Float>.size)
             srcBufferFrames += framesActual
         }
-        os_unfair_lock_unlock(&srcLock)
     }
     
     func consumeFromSrcBuffer(
@@ -417,7 +494,6 @@ extension AudioEngine {
         guard let buf = srcBuffer else { return 0 }
         let ch = Int(channelCount)
         
-        os_unfair_lock_lock(&srcLock)
         let framesActual = min(maxFrames, srcBufferFrames)
         if framesActual > 0 {
             memcpy(outData, buf, framesActual * ch * MemoryLayout<Float>.size)
@@ -427,15 +503,11 @@ extension AudioEngine {
             }
             srcBufferFrames = remaining
         }
-        os_unfair_lock_unlock(&srcLock)
         return framesActual
     }
     
     func srcBufferAvailableFrames() -> Int {
-        os_unfair_lock_lock(&srcLock)
-        let f = srcBufferFrames
-        os_unfair_lock_unlock(&srcLock)
-        return f
+        srcBufferFrames
     }
 }
 
@@ -448,19 +520,35 @@ private let outputCallback: AURenderCallback = {
     let abl = UnsafeMutableAudioBufferListPointer(ioData)
     guard let firstBuffer = abl.first, let dataPtr = firstBuffer.mData else { return noErr }
     
-    let floatPtr = dataPtr.assumingMemoryBound(to: Float.self)
     let frameCount = Int(inNumberFrames)
     let byteCount = Int(firstBuffer.mDataByteSize)
     
     if engine.isConverterActive {
-        while engine.srcBufferAvailableFrames() < frameCount + 512 {
+        var requiredInputFrames: UInt32 = 0
+        guard viper_audio_required_input_frames(
+            inNumberFrames,
+            engine.converterInputRate,
+            engine.converterOutputRate,
+            UInt32(engine.srcBufferCapacity),
+            &requiredInputFrames
+        ) else {
+            memset(dataPtr, 0, byteCount)
+            engine.viperBridge.recordAudioUnderrun()
+            return noErr
+        }
+        let requiredInputFrameCount = Int(requiredInputFrames)
+
+        let targetInputFrames = min(engine.srcBufferCapacity, requiredInputFrameCount + 512)
+        while engine.srcBufferAvailableFrames() < targetInputFrames {
+            let previousFrames = engine.srcBufferAvailableFrames()
             engine.feedSrcBufferFromSHM(maxFrames: 512)
-            if engine.srcBufferAvailableFrames() == 0 { break }
+            if engine.srcBufferAvailableFrames() <= previousFrames { break }
         }
         
         let avail = engine.srcBufferAvailableFrames()
-        if avail < frameCount {
+        if avail < requiredInputFrameCount {
             memset(dataPtr, 0, byteCount)
+            engine.viperBridge.recordAudioUnderrun()
             return noErr
         }
         
@@ -485,6 +573,12 @@ private let outputCallback: AURenderCallback = {
             )
             if status != noErr && status != -1 {
                 memset(dataPtr, 0, byteCount)
+                engine.viperBridge.recordAudioUnderrun()
+            } else if outputFrames < UInt32(frameCount) {
+                let producedBytes = Int(outputFrames) * Int(engine.channelCount)
+                    * MemoryLayout<Float>.size
+                memset(dataPtr.advanced(by: producedBytes), 0, byteCount - producedBytes)
+                engine.viperBridge.recordAudioUnderrun()
             }
         }
     } else {
@@ -494,6 +588,9 @@ private let outputCallback: AURenderCallback = {
         }
         
         let pulled = engine.pullProcessedFrames(into: tempBuf, frameCount: frameCount)
+        if pulled < frameCount {
+            engine.viperBridge.recordAudioUnderrun()
+        }
         if pulled >= frameCount {
             memcpy(dataPtr, tempBuf, byteCount)
         } else if pulled > 0 {
@@ -521,7 +618,7 @@ private let converterDataProc: AudioConverterComplexInputDataProc = {
     let ch = Int(engine.channelCount)
     let requestedFrames = Int(ioNumberDataPackets.pointee)
     
-    guard let srcBuf = engine.srcBuffer else {
+    guard let converterBuffer = engine.converterInputBuffer else {
         ioNumberDataPackets.pointee = 0
         return -1
     }
@@ -535,15 +632,20 @@ private let converterDataProc: AudioConverterComplexInputDataProc = {
     }
     
     let byteCount = framesToProvide * ch * MemoryLayout<Float>.size
-    _ = engine.consumeFromSrcBuffer(srcBuf, maxFrames: framesToProvide)
+    _ = engine.consumeFromSrcBuffer(converterBuffer, maxFrames: framesToProvide)
     
     let abl = UnsafeMutableAudioBufferListPointer(ioData)
     if !abl.isEmpty {
         abl[0].mNumberChannels = UInt32(ch)
         abl[0].mDataByteSize = UInt32(byteCount)
-        abl[0].mData = UnsafeMutableRawPointer(srcBuf)
+        abl[0].mData = UnsafeMutableRawPointer(converterBuffer)
     }
     
     ioNumberDataPackets.pointee = UInt32(framesToProvide)
     return noErr
+}
+
+private func describeAudioFormat(_ format: AudioStreamBasicDescription) -> String {
+    "\(format.mSampleRate) Hz, \(format.mChannelsPerFrame) ch, "
+        + "\(format.mBitsPerChannel)-bit, flags=0x\(String(format.mFormatFlags, radix: 16))"
 }

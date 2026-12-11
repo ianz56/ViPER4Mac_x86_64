@@ -17,8 +17,9 @@ PKG_ROOT   := $(PKG_DIR)/root
 PKG_OUT    := build/ViPER4Mac.pkg
 VERSION    := 1.0.0
 DRIVER_VERSION := 1.0.0
+LIBASPL_A  := Vendor/libASPL/build/Release/install/lib/libASPL.a
 
-.PHONY: all app driver build fix-plist resign install uninstall clean package
+.PHONY: all app driver build fix-plist resign install uninstall clean test package release-artifacts
 
 all: build
 
@@ -30,8 +31,12 @@ app:
 		ONLY_ACTIVE_ARCH=NO ARCHS=$(ARCH) \
 		BUILD_DIR=$(CURDIR)/build
 
+$(LIBASPL_A):
+	$(MAKE) -C Vendor/libASPL release_build CMAKE_ARGS="-Wno-dev -DCMAKE_OSX_ARCHITECTURES=$(ARCH) -DCMAKE_OSX_DEPLOYMENT_TARGET=15.7"
+	cmake --install Vendor/libASPL/build/Release --prefix "$(CURDIR)/Vendor/libASPL/build/Release/install"
+
 # ── Driver (Xcode builds the bundle) ──────────────────────────────
-driver:
+driver: $(LIBASPL_A)
 	xcodebuild -project $(PROJECT) -target ViPERDSP \
 		-configuration $(CONFIG) \
 		MARKETING_VERSION=$(DRIVER_VERSION) \
@@ -100,6 +105,29 @@ uninstall:
 clean:
 	rm -rf build
 
+# Portable audio-format and shared-ring regression tests.
+test:
+	mkdir -p build/tests
+	$(CXX) -std=c++17 -Wall -Wextra -Werror -I . \
+		-fsyntax-only tests/shared_ring_header_test.cpp
+	$(CC) -std=c11 -Wall -Wextra -Werror \
+		-I ViPERDriver/Connection \
+		tests/audio_primitives_test.c \
+		ViPERDriver/Connection/ViPERSharedRingAtomics.c \
+		ViPERDriver/Connection/ViPERAudioMath.c \
+		-lm -o build/tests/audio-primitives-test
+	build/tests/audio-primitives-test
+	$(CXX) -std=c++17 -Wall -Wextra -Wno-unused-parameter \
+		-I ViPERDSP -I ViPERDSP/include \
+		tests/dynamic_system_pumping_test.cpp \
+		ViPERDSP/viper/effects/DynamicSystem.cpp \
+		ViPERDSP/viper/effects/SoftwareLimiter.cpp \
+		ViPERDSP/viper/utils/DynamicBass.cpp \
+		ViPERDSP/viper/utils/PolesFilter.cpp \
+		ViPERDSP/viper/utils/Biquad.cpp \
+		-lm -o build/tests/dynamic-system-pumping-test
+	build/tests/dynamic-system-pumping-test
+
 # ── Package ───────────────────────────────────────────────────────
 package: build
 	@echo "Building installer package..."
@@ -118,11 +146,19 @@ package: build
 		--scripts $(PKG_DIR)/scripts \
 		--identifier com.viper4mac.pkg \
 		--version $(VERSION) \
+		--ownership recommended \
 		--install-location / \
 		$(PKG_DIR)/ViPER4Mac-component.pkg
+	sed 's/version="1.0.0"/version="$(VERSION)"/g' \
+		installer/Distribution.xml > $(PKG_DIR)/Distribution.xml
 	productbuild \
-		--distribution installer/Distribution.xml \
+		--distribution $(PKG_DIR)/Distribution.xml \
 		--package-path $(PKG_DIR) \
 		--resources installer \
 		$(PKG_OUT)
 	@echo "Package: $(PKG_OUT)"
+
+# Generate a distributable package and its SHA-256 checksum.
+release-artifacts: test package
+	shasum -a 256 "$(PKG_OUT)" > "$(PKG_OUT).sha256"
+	@echo "Checksum: $(PKG_OUT).sha256"

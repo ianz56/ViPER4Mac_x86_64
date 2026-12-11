@@ -1,0 +1,85 @@
+name: Intel macOS CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - fix/intel-audio-engine-reliability
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-package:
+    runs-on: macos-15-intel
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          submodules: false
+
+      - name: Restore pinned submodules
+        shell: bash
+        run: |
+          if ! git submodule update --init --recursive; then
+            echo "Could not retrieve one or more submodule gitlinks. Verify that every pinned commit is available from its declared remote." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          git submodule status --recursive
+          expected="$(git ls-tree HEAD ViPERDSP | awk '{print $3}')"
+          actual="$(git -C ViPERDSP rev-parse HEAD)"
+          if [[ "$actual" != "$expected" ]]; then
+            echo "ViPERDSP mismatch: expected $expected, got $actual" >&2
+            exit 1
+          fi
+
+      - name: Check toolchain and source configuration
+        run: |
+          sw_vers
+          uname -m
+          xcodebuild -version
+          plutil -lint ViPER4Mac.xcodeproj/project.pbxproj
+          plutil -lint ViPER4Mac/Info.plist ViPERDriver/Driver/Info.plist
+          grep -F '<os-version min="15.7" />' installer/Distribution.xml
+          bash -n tools/collect-audio-diagnostics.sh
+          git diff --check
+
+      - name: Run portable tests and build Intel release artifacts
+        run: |
+          make clean
+          make release-artifacts
+
+      - name: Validate Intel bundles and installer payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          app="build/Release/ViPER4Mac.app"
+          driver="build/Release/ViPER4Mac.driver"
+          for executable in \
+            "$app/Contents/MacOS/ViPER4Mac" \
+            "$driver/Contents/MacOS/ViPER4Mac"
+          do
+            test -x "$executable"
+            archs="$(lipo -archs "$executable")"
+            [[ "$archs" == "x86_64" ]] || {
+              echo "Unexpected architecture for $executable: $archs" >&2
+              exit 1
+            }
+          done
+          pkgutil --payload-files build/pkg/ViPER4Mac-component.pkg > build/pkg/payload-files.txt
+          grep -F 'Applications/ViPER4Mac.app/' build/pkg/payload-files.txt
+          grep -F 'Library/Audio/Plug-Ins/HAL/ViPER4Mac.driver/' build/pkg/payload-files.txt
+          test -s build/ViPER4Mac.pkg
+          test -s build/ViPER4Mac.pkg.sha256
+
+      - name: Upload Intel package and checksum
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ViPER4Mac-intel-${{ github.sha }}
+          path: |
+            build/ViPER4Mac.pkg
+            build/ViPER4Mac.pkg.sha256
+          if-no-files-found: error
+          retention-days: 30

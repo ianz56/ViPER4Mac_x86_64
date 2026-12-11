@@ -66,7 +66,7 @@ extern "C" void *ViPER4Mac_Create(CFAllocatorRef allocator, CFUUIDRef typeUUID) 
     deviceParams.CanBeDefaultForSystemSounds = true;
     deviceParams.Latency = 0;
     deviceParams.SafetyOffset = 0;
-    deviceParams.ZeroTimeStampPeriod = static_cast<UInt32>(initialRate);
+    deviceParams.ZeroTimeStampPeriod = 512;
     deviceParams.ClockIsStable = true;
 
     LOG_INFO(
@@ -76,7 +76,7 @@ extern "C" void *ViPER4Mac_Create(CFAllocatorRef allocator, CFUUIDRef typeUUID) 
         kViPERDeviceUID,
         initialRate,
         kViPERChannelCount,
-        static_cast<UInt32>(initialRate)
+        deviceParams.ZeroTimeStampPeriod
     );
 
     auto device = std::make_shared<ViPERDevice>(context, deviceParams);
@@ -105,16 +105,27 @@ extern "C" void *ViPER4Mac_Create(CFAllocatorRef allocator, CFUUIDRef typeUUID) 
     aspl::StreamParameters outputStreamParams;
     outputStreamParams.Direction = aspl::Direction::Output;
     outputStreamParams.Format = format;
-    device->AddStreamAsync(outputStreamParams);
+    auto outputStream = device->AddStreamAsync(outputStreamParams);
+    device->SetOutputStream(outputStream);
     LOG_INFO("Plugin", "Output stream added");
 
-    std::vector<AudioValueRange> availableRates = {
-        {44100.0, 44100.0},
-        {48000.0, 48000.0},
-        {88200.0, 88200.0},
-        {96000.0, 96000.0},
-    };
+    const std::vector<Float64> rates = {44100.0, 48000.0, 88200.0, 96000.0};
+    std::vector<AudioValueRange> availableRates;
+    std::vector<AudioStreamRangedDescription> availableFormats;
+    availableRates.reserve(rates.size());
+    availableFormats.reserve(rates.size());
+    for (const Float64 rate : rates) {
+        availableRates.push_back({rate, rate});
+        AudioStreamRangedDescription rangedFormat = {};
+        rangedFormat.mFormat = format;
+        rangedFormat.mFormat.mSampleRate = rate;
+        rangedFormat.mSampleRateRange = {rate, rate};
+        availableFormats.push_back(rangedFormat);
+    }
+
     device->SetAvailableSampleRatesAsync(availableRates);
+    outputStream->SetAvailablePhysicalFormatsAsync(availableFormats);
+    outputStream->SetAvailableVirtualFormatsAsync(availableFormats);
     LOG_INFO("Plugin", "Available sample rates set: 44100, 48000, 88200, 96000");
 
     device->AddVolumeControlAsync(kAudioObjectPropertyScopeOutput);

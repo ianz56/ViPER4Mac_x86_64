@@ -2,6 +2,7 @@
 
 #include "ViPERDevice.h"
 #include "Common/DriverLogger.h"
+#include <aspl/Stream.hpp>
 
 ViPERDevice::ViPERDevice(std::shared_ptr<aspl::Context> context,
                          const aspl::DeviceParameters& params)
@@ -11,6 +12,10 @@ ViPERDevice::ViPERDevice(std::shared_ptr<aspl::Context> context,
              "ViPERDevice constructed sampleRate=%.0f channels=%u",
              params.SampleRate,
              params.ChannelCount);
+}
+
+void ViPERDevice::SetOutputStream(std::shared_ptr<aspl::Stream> stream) {
+    outputStream_ = std::move(stream);
 }
 
 UInt32 ViPERDevice::GetTransportType() const {
@@ -47,11 +52,36 @@ OSStatus ViPERDevice::SetNominalSampleRateImpl(Float64 rate) {
         return status;
     }
 
-    // HAL zero timestamp period is in frames, not Hz — use a sensible buffer size
-    UInt32 bufferPeriod = 512;
-    SetZeroTimeStampPeriodAsync(bufferPeriod);
+    if (outputStream_) {
+        AudioStreamBasicDescription physicalFormat = outputStream_->GetPhysicalFormat();
+        AudioStreamBasicDescription virtualFormat = outputStream_->GetVirtualFormat();
+        physicalFormat.mSampleRate = rate;
+        virtualFormat.mSampleRate = rate;
 
-    LOG_INFO("Device", "SetNominalSampleRate: applied %.0f Hz", rate);
+        status = outputStream_->SetPhysicalFormatAsync(physicalFormat);
+        if (status != kAudioHardwareNoError) {
+            Device::SetNominalSampleRateImpl(oldRate);
+            LOG_ERROR("Device", "SetPhysicalFormat failed status=%d", (int)status);
+            return status;
+        }
+
+        status = outputStream_->SetVirtualFormatAsync(virtualFormat);
+        if (status != kAudioHardwareNoError) {
+            physicalFormat.mSampleRate = oldRate;
+            outputStream_->SetPhysicalFormatAsync(physicalFormat);
+            Device::SetNominalSampleRateImpl(oldRate);
+            LOG_ERROR("Device", "SetVirtualFormat failed status=%d", (int)status);
+            return status;
+        }
+    }
+
+    status = SetZeroTimeStampPeriodAsync(512);
+    if (status != kAudioHardwareNoError) {
+        LOG_ERROR("Device", "SetZeroTimeStampPeriod failed status=%d", (int)status);
+        return status;
+    }
+
+    LOG_INFO("Device", "SetNominalSampleRate: applied %.0f Hz to device and stream", rate);
     return kAudioHardwareNoError;
 }
 

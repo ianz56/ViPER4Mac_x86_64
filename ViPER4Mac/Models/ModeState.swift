@@ -36,7 +36,7 @@ struct ModeState: Codable {
     var reverberationWetSignal: Int = 0
     var reverberationDrySignal: Int = 50
     var dynamicSystemEnabled = false
-    var dynamicSystemDevice: Int = 0
+    var dynamicSystemDevice: Int = 4
     var dynamicSystemStrength: Int = 50
     var dsXLow: Int = 100
     var dsXHigh: Int = 5600
