@@ -42,6 +42,7 @@ jobs:
           xcodebuild -version
           plutil -lint ViPER4Mac.xcodeproj/project.pbxproj
           plutil -lint ViPER4Mac/Info.plist ViPERDriver/Driver/Info.plist
+          grep -F '<os-version min="15.7" />' installer/Distribution.xml
           bash -n tools/collect-audio-diagnostics.sh
           git diff --check
 

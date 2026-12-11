@@ -17,6 +17,7 @@ PKG_ROOT   := $(PKG_DIR)/root
 PKG_OUT    := build/ViPER4Mac.pkg
 VERSION    := 1.0.0
 DRIVER_VERSION := 1.0.0
+LIBASPL_A  := Vendor/libASPL/build/Release/install/lib/libASPL.a
 
 .PHONY: all app driver build fix-plist resign install uninstall clean test package release-artifacts
 
@@ -30,8 +31,12 @@ app:
 		ONLY_ACTIVE_ARCH=NO ARCHS=$(ARCH) \
 		BUILD_DIR=$(CURDIR)/build
 
+$(LIBASPL_A):
+	$(MAKE) -C Vendor/libASPL release_build CMAKE_ARGS="-Wno-dev -DCMAKE_OSX_ARCHITECTURES=$(ARCH) -DCMAKE_OSX_DEPLOYMENT_TARGET=15.7"
+	cmake --install Vendor/libASPL/build/Release --prefix "$(CURDIR)/Vendor/libASPL/build/Release/install"
+
 # ── Driver (Xcode builds the bundle) ──────────────────────────────
-driver:
+driver: $(LIBASPL_A)
 	xcodebuild -project $(PROJECT) -target ViPERDSP \
 		-configuration $(CONFIG) \
 		MARKETING_VERSION=$(DRIVER_VERSION) \

@@ -4,10 +4,17 @@
 #include "viper/ViPER.h"
 #include <os/lock.h>
 #include <atomic>
+#include <cstring>
+#include <vector>
+
+namespace {
+constexpr size_t kInitialProcessBufferSamples = 16384 * 2;
+}
 
 @implementation ViPERBridge {
   ViPER _engine;
   os_unfair_lock _lock;
+  std::vector<float> _processBuffer;
   std::atomic<bool> _processingEnabled;
   std::atomic<uint64_t> _processedBlockCount;
   std::atomic<uint64_t> _bypassedBlockCount;
@@ -19,6 +26,7 @@
   self = [super init];
   if (self) {
     _lock = OS_UNFAIR_LOCK_INIT;
+    _processBuffer.resize(kInitialProcessBufferSamples);
     _processingEnabled.store(true, std::memory_order_relaxed);
     _processedBlockCount.store(0, std::memory_order_relaxed);
     _bypassedBlockCount.store(0, std::memory_order_relaxed);
@@ -29,6 +37,9 @@
 }
 
 - (BOOL)processAudio:(float *)buffer frameCount:(uint32_t)frameCount {
+  if (buffer == nullptr || frameCount == 0) {
+    return NO;
+  }
   if (!_processingEnabled.load(std::memory_order_relaxed)) {
     _disabledBlockCount.fetch_add(1, std::memory_order_relaxed);
     return NO;
@@ -40,7 +51,13 @@
     _bypassedBlockCount.fetch_add(1, std::memory_order_relaxed);
     return NO;
   }
-  _engine.process(buffer, frameCount);
+  const size_t requiredSamples = static_cast<size_t>(frameCount) * 2;
+  if (_processBuffer.size() < requiredSamples) {
+    _processBuffer.resize(requiredSamples);
+  }
+  std::memcpy(_processBuffer.data(), buffer, requiredSamples * sizeof(float));
+  _engine.process(_processBuffer, frameCount);
+  std::memcpy(buffer, _processBuffer.data(), requiredSamples * sizeof(float));
   os_unfair_lock_unlock(&_lock);
   _processedBlockCount.fetch_add(1, std::memory_order_relaxed);
   return YES;

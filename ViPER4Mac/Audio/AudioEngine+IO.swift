@@ -202,8 +202,10 @@ extension AudioEngine {
     
     /// Feeds the SRC staging buffer from SHM (used when sample rates differ).
     func feedSrcBufferFromSHM(maxFrames: Int) {
-        guard let tempBuf = dspTempBuffer else { return }
-        let pulled = pullProcessedFrames(into: tempBuf, frameCount: maxFrames)
+        let spaceFrames = srcBufferCapacity - srcBufferFrames
+        let framesToPull = min(maxFrames, spaceFrames)
+        guard framesToPull > 0, let tempBuf = dspTempBuffer else { return }
+        let pulled = pullProcessedFrames(into: tempBuf, frameCount: framesToPull)
         if pulled > 0 {
             appendToSrcBuffer(tempBuf, frameCount: pulled)
         }

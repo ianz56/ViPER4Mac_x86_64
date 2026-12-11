@@ -278,6 +278,7 @@ final class AudioEngine {
         guard setupOutputUnit() else {
             lastError = "Output AUHAL setup failed"
             logger.error(lastError!)
+            disposeAudioConverter()
             unmapSharedMemory()
             return
         }
@@ -302,6 +303,7 @@ final class AudioEngine {
             _ = setDefaultSystemOutputDevice(outputDeviceID)
             settingDevice = false
             disposeOutputUnit()
+            disposeAudioConverter()
             unmapSharedMemory()
             return
         }
