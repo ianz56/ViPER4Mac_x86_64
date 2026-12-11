@@ -1,0 +1,102 @@
+name: Intel macOS prerelease
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: macos-15-intel
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          submodules: false
+          ref: ${{ github.ref }}
+
+      - name: Restore and verify pinned submodules
+        shell: bash
+        run: |
+          if ! git submodule update --init --recursive; then
+            echo "Release blocked: a pinned submodule commit is unavailable from its declared remote." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          git submodule status --recursive
+          expected="$(git ls-tree HEAD ViPERDSP | awk '{print $3}')"
+          actual="$(git -C ViPERDSP rev-parse HEAD)"
+          if [[ "$actual" != "$expected" ]]; then
+            echo "ViPERDSP mismatch: expected $expected, got $actual" >&2
+            exit 1
+          fi
+
+      - name: Validate source and toolchain
+        run: |
+          sw_vers
+          uname -m
+          xcodebuild -version
+          plutil -lint ViPER4Mac.xcodeproj/project.pbxproj
+          plutil -lint ViPER4Mac/Info.plist ViPERDriver/Driver/Info.plist
+          grep -F '<os-version min="15.7" />' installer/Distribution.xml
+          bash -n tools/collect-audio-diagnostics.sh
+          git diff --check
+
+      - name: Run portable tests and package tagged version
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]
+          make clean
+          make release-artifacts VERSION="$version" DRIVER_VERSION="$version"
+
+      - name: Validate package contents and Intel architecture
+        shell: bash
+        run: |
+          set -euo pipefail
+          app="build/Release/ViPER4Mac.app"
+          driver="build/Release/ViPER4Mac.driver"
+          for executable in \
+            "$app/Contents/MacOS/ViPER4Mac" \
+            "$driver/Contents/MacOS/ViPER4Mac"
+          do
+            test -x "$executable"
+            archs="$(lipo -archs "$executable")"
+            [[ "$archs" == "x86_64" ]] || {
+              echo "Unexpected architecture for $executable: $archs" >&2
+              exit 1
+            }
+          done
+          pkgutil --payload-files build/pkg/ViPER4Mac-component.pkg > build/pkg/payload-files.txt
+          grep -F 'Applications/ViPER4Mac.app/' build/pkg/payload-files.txt
+          grep -F 'Library/Audio/Plug-Ins/HAL/ViPER4Mac.driver/' build/pkg/payload-files.txt
+          test -s build/ViPER4Mac.pkg
+          test -s build/ViPER4Mac.pkg.sha256
+
+      - name: Prepare release notes
+        shell: bash
+        run: |
+          {
+            printf 'Hardware-validation prerelease for Intel macOS. Physical playback, device switching, and DSP effects still require testing on the target Mac.\n\n'
+            printf '### Changes\n\n'
+            awk '/^## Unreleased/{show=1; next} /^## /{show=0} show' CHANGELOG.md
+            printf '\n### Installation and limitations\n\n'
+            printf '%s\n' \
+              '- Requires an Intel Mac running macOS 15.7 or later.' \
+              '- The installer is not Developer ID signed or notarized; Gatekeeper may block it.' \
+              '- Verify `ViPER4Mac.pkg.sha256` before installation.' \
+              '- Review the README for install, removal, diagnostics, and physical validation instructions.'
+          } > build/release-notes.md
+
+      - name: Publish hardware-validation prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            build/ViPER4Mac.pkg \
+            build/ViPER4Mac.pkg.sha256 \
+            --title "ViPER4Mac $GITHUB_REF_NAME - Hardware-validation prerelease" \
+            --notes-file build/release-notes.md \
+            --prerelease

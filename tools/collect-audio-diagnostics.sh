@@ -21,6 +21,13 @@ umask 077
     printf '\n%s\n' '=== CoreAudio devices ==='
     system_profiler SPAudioDataType
 
+    printf '\n%s\n' '=== Shared-memory ring ==='
+    if [[ -e /tmp/viper4mac_ring.bin ]]; then
+        stat -f 'inode=%i mode=%Sp bytes=%z modified=%Sm' /tmp/viper4mac_ring.bin
+    else
+        printf '%s\n' '(ring file not present)'
+    fi
+
     printf '\n%s\n' '=== Relevant processes ==='
     pgrep -alf 'ViPER4Mac|coreaudiod' || true
 

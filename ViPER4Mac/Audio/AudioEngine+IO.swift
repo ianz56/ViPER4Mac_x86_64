@@ -144,29 +144,19 @@ extension AudioEngine {
         guard let ring = sharedRing else { return 0 }
         
         let ch = Int(channelCount)
-        let ringCapacity = Int(VIPER_SHM_RING_SAMPLES)
-        let wp = Int(viper_shm_load_write_pos(ring) % UInt64(ringCapacity))
-        let rp = Int(viper_shm_load_read_pos(ring) % UInt64(ringCapacity))
-        let samplesBase = UnsafeMutableRawPointer(ring)
-            .advanced(by: MemoryLayout<UInt32>.size * 2 + MemoryLayout<UInt64>.size * 2)
-            .assumingMemoryBound(to: Float.self)
-        
-        let availSamples = wp >= rp ? wp - rp : ringCapacity - rp + wp
+        let wp = viper_shm_load_write_pos(ring)
+        let rp = viper_shm_load_read_pos(ring)
+        let availSamples = Int(viper_shm_used_samples(wp, rp))
         let availFrames = availSamples / ch
         guard availFrames > 0, let tempBuf = dspTempBuffer else { return 0 }
         
         let framesToRead = min(frameCount, availFrames, dspTempBufferFrames)
-        let samplesToRead = framesToRead * ch
-        
-        let readStart = rp
-        for i in 0 ..< samplesToRead {
-            tempBuf[i] = samplesBase[(readStart + i) % ringCapacity]
-        }
-        let newRp = (rp + samplesToRead) % ringCapacity
-        viper_shm_store_read_pos(ring, UInt64(newRp))
+        let framesRead = Int(viper_shm_read_frames(ring, tempBuf, UInt32(framesToRead)))
+        guard framesRead > 0 else { return 0 }
+        let samplesRead = framesRead * ch
         
         var maxSample: Float = 0.0
-        for i in 0 ..< samplesToRead {
+        for i in 0 ..< samplesRead {
             let s = abs(tempBuf[i])
             if s > maxSample { maxSample = s }
         }
@@ -174,9 +164,7 @@ extension AudioEngine {
             lastNonSilentTime = monotonicTimeMs()
         }
         
-        if processingEnabled {
-            _ = viperBridge.processAudio(tempBuf, frameCount: UInt32(framesToRead))
-        }
+        _ = viperBridge.processAudio(tempBuf, frameCount: UInt32(framesRead))
         
         if os_unfair_lock_trylock(&volumeLock) {
             renderVolume = currentVolume
@@ -187,30 +175,28 @@ extension AudioEngine {
         let linearGain: Float = renderMuted ? 0.0 : renderVolume
         let gain: Float = linearGain * linearGain
         if gain < 0.9999 {
-            for i in 0 ..< samplesToRead {
+            for i in 0 ..< samplesRead {
                 tempBuf[i] *= gain
             }
         }
         
         if outBuffer != tempBuf {
-            memcpy(outBuffer, tempBuf, samplesToRead * MemoryLayout<Float>.size)
+            memcpy(outBuffer, tempBuf, samplesRead * MemoryLayout<Float>.size)
         }
-        return framesToRead
+        return framesRead
     }
 
     func logAudioBufferDiagnostics() {
         var occupancyFrames = 0
         if let ring = sharedRing {
-            let capacity = Int(VIPER_SHM_RING_SAMPLES)
-            let writePos = Int(viper_shm_load_write_pos(ring) % UInt64(capacity))
-            let readPos = Int(viper_shm_load_read_pos(ring) % UInt64(capacity))
-            let sampleCount = writePos >= readPos
-                ? writePos - readPos
-                : capacity - readPos + writePos
+            let sampleCount = Int(viper_shm_used_samples(
+                viper_shm_load_write_pos(ring),
+                viper_shm_load_read_pos(ring)
+            ))
             occupancyFrames = sampleCount / Int(channelCount)
         }
         logger.info(
-            "Audio runtime: ringOccupancy=\(occupancyFrames)/\(VIPER_SHM_RING_FRAMES) frames underruns=\(viperBridge.getUnderrunCount()) DSP processed=\(viperBridge.getProcessedBlockCount()) lockBypassed=\(viperBridge.getBypassedBlockCount())"
+            "Audio runtime: ringOccupancy=\(occupancyFrames)/\(VIPER_SHM_RING_FRAMES) frames underruns=\(viperBridge.getUnderrunCount()) DSP processed=\(viperBridge.getProcessedBlockCount()) lockBypassed=\(viperBridge.getBypassedBlockCount()) disabled=\(viperBridge.getDisabledBlockCount())"
         )
     }
     
@@ -524,31 +510,21 @@ private let outputCallback: AURenderCallback = {
     let byteCount = Int(firstBuffer.mDataByteSize)
     
     if engine.isConverterActive {
-        let rateRatio = engine.converterInputRate / engine.converterOutputRate
-        guard rateRatio.isFinite, rateRatio > 0 else {
+        var requiredInputFrames: UInt32 = 0
+        guard viper_audio_required_input_frames(
+            inNumberFrames,
+            engine.converterInputRate,
+            engine.converterOutputRate,
+            UInt32(engine.srcBufferCapacity),
+            &requiredInputFrames
+        ) else {
             memset(dataPtr, 0, byteCount)
             engine.viperBridge.recordAudioUnderrun()
             return noErr
         }
-        let requiredInputFramesValue = ceil(Double(frameCount) * rateRatio)
-        guard requiredInputFramesValue.isFinite,
-              requiredInputFramesValue > 0,
-              requiredInputFramesValue <= Double(engine.srcBufferCapacity)
-        else {
-            memset(dataPtr, 0, byteCount)
-            engine.viperBridge.recordAudioUnderrun()
-            return noErr
-        }
-        let requiredInputFrames = Int(requiredInputFramesValue)
-        guard requiredInputFrames > 0,
-              requiredInputFrames <= engine.srcBufferCapacity
-        else {
-            memset(dataPtr, 0, byteCount)
-            engine.viperBridge.recordAudioUnderrun()
-            return noErr
-        }
+        let requiredInputFrameCount = Int(requiredInputFrames)
 
-        let targetInputFrames = min(engine.srcBufferCapacity, requiredInputFrames + 512)
+        let targetInputFrames = min(engine.srcBufferCapacity, requiredInputFrameCount + 512)
         while engine.srcBufferAvailableFrames() < targetInputFrames {
             let previousFrames = engine.srcBufferAvailableFrames()
             engine.feedSrcBufferFromSHM(maxFrames: 512)
@@ -556,7 +532,7 @@ private let outputCallback: AURenderCallback = {
         }
         
         let avail = engine.srcBufferAvailableFrames()
-        if avail < requiredInputFrames {
+        if avail < requiredInputFrameCount {
             memset(dataPtr, 0, byteCount)
             engine.viperBridge.recordAudioUnderrun()
             return noErr

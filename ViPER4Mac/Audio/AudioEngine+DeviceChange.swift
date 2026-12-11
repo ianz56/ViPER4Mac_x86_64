@@ -280,9 +280,11 @@ extension AudioEngine {
             logger.error(lastError!)
             return 0
         }
-        
+
+        var targetStreamRate = currentVirtualRate
         if abs(currentVirtualRate - outputRate) < 1.0 {
             logger.info("matchSampleRates: nominal rates already match at \(outputRate)")
+            targetStreamRate = outputRate
         } else {
             var propAddr = AudioObjectPropertyAddress(
                 mSelector: kAudioDevicePropertyNominalSampleRate,
@@ -296,24 +298,62 @@ extension AudioEngine {
             )
             if setStatus != noErr {
                 logger.error("matchSampleRates: SetPropertyData failed status=\(setStatus)")
+            } else {
+                targetStreamRate = outputRate
             }
         }
-        
-        let deadline = Date().addingTimeInterval(0.5)
+
         var streamFormats: [(streamID: AudioStreamID, physical: AudioStreamBasicDescription, virtual: AudioStreamBasicDescription)] = []
+        let initialDeadline = Date().addingTimeInterval(0.25)
+        while Date() < initialDeadline {
+            streamFormats = getOutputStreamFormats(for: inputDeviceID)
+            if !streamFormats.isEmpty,
+               streamFormats.allSatisfy({ abs($0.physical.mSampleRate - targetStreamRate) < 1.0
+                   && abs($0.virtual.mSampleRate - targetStreamRate) < 1.0 })
+            {
+                break
+            }
+            Thread.sleep(forTimeInterval: 0.02)
+        }
+
+        if streamFormats.contains(where: {
+            abs($0.physical.mSampleRate - targetStreamRate) >= 1.0
+                || abs($0.virtual.mSampleRate - targetStreamRate) >= 1.0
+        }) {
+            logger.warning(
+                "matchSampleRates: nominal rate is \(targetStreamRate) Hz but stream formats differ; requesting stream-format synchronization"
+            )
+            for stream in streamFormats {
+                var physical = stream.physical
+                physical.mSampleRate = targetStreamRate
+                var virtual = stream.virtual
+                virtual.mSampleRate = targetStreamRate
+                _ = setStreamFormat(
+                    physical,
+                    for: stream.streamID,
+                    selector: kAudioStreamPropertyPhysicalFormat
+                )
+                _ = setStreamFormat(
+                    virtual,
+                    for: stream.streamID,
+                    selector: kAudioStreamPropertyVirtualFormat
+                )
+            }
+        }
+
+        let deadline = Date().addingTimeInterval(0.5)
         while Date() < deadline {
             streamFormats = getOutputStreamFormats(for: inputDeviceID)
             if !streamFormats.isEmpty,
                streamFormats.allSatisfy({
                    abs($0.physical.mSampleRate - $0.virtual.mSampleRate) < 1.0
-                       && abs($0.physical.mSampleRate - outputRate) < 1.0
                })
             {
                 break
             }
             Thread.sleep(forTimeInterval: 0.02)
         }
-        
+
         guard let effectiveRate = streamFormats.first?.physical.mSampleRate,
               effectiveRate.isFinite, effectiveRate > 0,
               streamFormats.allSatisfy({

@@ -33,6 +33,9 @@ target Mac; builds and source inspection alone cannot establish real-time audio 
 - Intel Mac (`x86_64`)
 - The app target is configured for macOS 15.6 and the driver for macOS 15.7; the effective
   minimum is therefore macOS 15.7.
+- The current installer manifest still allows macOS 15.0, although the driver target
+  requires 15.7. Do not install on macOS earlier than 15.7; the release workflow blocks
+  publication until the installer manifest is aligned.
 - macOS Sequoia 15.7.4 has been reported as tested by the project. macOS Tahoe 26 and
   playback quality on specific hardware have not been independently validated.
 - Xcode and the Xcode command-line tools are required to build. The virtual driver is an
@@ -49,8 +52,8 @@ not need to be forced to a single system-wide rate.
 
 Download the `ViPER4Mac.pkg` installer from the
 [releases page](https://github.com/ianz56/ViPER4Mac_x86_64/releases), double-click it, and
-follow the prompts. The current build scripts use ad-hoc signing and do not notarize the
-installer; a signed/notarized release must not be assumed.
+follow the prompts. The driver uses ad-hoc code signing; the installer is not Developer ID
+signed or notarized, so macOS Gatekeeper may block it.
 
 ### From source
 
@@ -108,7 +111,8 @@ After launching the app and reproducing an audio issue, run:
 ```
 
 The script creates a private report on the Desktop containing macOS/architecture details,
-CoreAudio's device and nominal-format inventory, recent ViPER4Mac app/driver logs, and
+CoreAudio's device and nominal-format inventory, the shared-ring file status, recent
+ViPER4Mac app/driver logs (including the runtime stream-format and DSP counters), and
 relevant process status. Review the report for device names or other information you do
 not want to share before attaching it to a support request.
 
@@ -131,15 +135,21 @@ Build the Intel application and driver, then package them with:
 
 ```bash
 make clean
+make test
 make build
 make release-artifacts
 ```
 
 Set `VERSION` and `DRIVER_VERSION` on the `make` command line when preparing a versioned
-artifact. The project currently has no app-level test target or CI workflow. A clean
-checkout also depends on the ViPERDSP submodule revision recorded by Git; if that pinned
-revision cannot be fetched, dependency recovery is required before a reproducible build.
-Packages are not notarized unless a release process signs and notarizes them separately.
+artifact. `make test` runs portable C tests for 44.1/48 kHz converter frame requirements,
+invalid rates, shared-ring wraparound, full-buffer accounting, partial reads, and
+starvation. These tests do not replace the macOS/CoreAudio build or hardware validation.
+The GitHub Actions workflows target GitHub's Intel `macos-15-intel` runner, verify the
+submodule gitlinks, and build/package artifacts; tag builds are prepared as hardware-
+validation prereleases only after the workflow checks pass. A clean checkout also depends
+on the ViPERDSP submodule revision recorded by Git; if that pinned revision cannot be
+fetched, dependency recovery is required before a reproducible build. Packages are not
+notarized unless a release process signs and notarizes them separately.
 
 ## Credits
 

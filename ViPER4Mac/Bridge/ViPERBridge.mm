@@ -8,8 +8,10 @@
 @implementation ViPERBridge {
   ViPER _engine;
   os_unfair_lock _lock;
+  std::atomic<bool> _processingEnabled;
   std::atomic<uint64_t> _processedBlockCount;
   std::atomic<uint64_t> _bypassedBlockCount;
+  std::atomic<uint64_t> _disabledBlockCount;
   std::atomic<uint64_t> _underrunCount;
 }
 
@@ -17,14 +19,21 @@
   self = [super init];
   if (self) {
     _lock = OS_UNFAIR_LOCK_INIT;
+    _processingEnabled.store(true, std::memory_order_relaxed);
     _processedBlockCount.store(0, std::memory_order_relaxed);
     _bypassedBlockCount.store(0, std::memory_order_relaxed);
+    _disabledBlockCount.store(0, std::memory_order_relaxed);
     _underrunCount.store(0, std::memory_order_relaxed);
   }
   return self;
 }
 
 - (BOOL)processAudio:(float *)buffer frameCount:(uint32_t)frameCount {
+  if (!_processingEnabled.load(std::memory_order_relaxed)) {
+    _disabledBlockCount.fetch_add(1, std::memory_order_relaxed);
+    return NO;
+  }
+
   // Try-lock: if UI is updating params, pass audio through unprocessed rather
   // than blocking the realtime thread.
   if (!os_unfair_lock_trylock(&_lock)) {
@@ -37,6 +46,10 @@
   return YES;
 }
 
+- (void)setProcessingEnabled:(BOOL)enabled {
+  _processingEnabled.store(enabled, std::memory_order_relaxed);
+}
+
 - (void)recordAudioUnderrun {
   _underrunCount.fetch_add(1, std::memory_order_relaxed);
 }
@@ -47,6 +60,10 @@
 
 - (uint64_t)getBypassedBlockCount {
   return _bypassedBlockCount.load(std::memory_order_relaxed);
+}
+
+- (uint64_t)getDisabledBlockCount {
+  return _disabledBlockCount.load(std::memory_order_relaxed);
 }
 
 - (uint64_t)getUnderrunCount {

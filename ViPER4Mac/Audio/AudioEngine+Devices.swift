@@ -223,6 +223,34 @@ extension AudioEngine {
         return format
     }
 
+    @discardableResult
+    func setStreamFormat(
+        _ format: AudioStreamBasicDescription,
+        for streamID: AudioStreamID,
+        selector: AudioObjectPropertySelector
+    ) -> OSStatus {
+        var address = AudioObjectPropertyAddress(
+            mSelector: selector,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        var mutableFormat = format
+        let status = AudioObjectSetPropertyData(
+            streamID,
+            &address,
+            0,
+            nil,
+            UInt32(MemoryLayout<AudioStreamBasicDescription>.size),
+            &mutableFormat
+        )
+        if status != noErr {
+            logger.error(
+                "setStreamFormat: stream=\(streamID) selector=\(selector) rate=\(format.mSampleRate) status=\(status)"
+            )
+        }
+        return status
+    }
+
     func getOutputStreamFormats(
         for deviceID: AudioDeviceID
     ) -> [(streamID: AudioStreamID, physical: AudioStreamBasicDescription, virtual: AudioStreamBasicDescription)] {

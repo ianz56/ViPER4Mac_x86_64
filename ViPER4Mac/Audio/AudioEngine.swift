@@ -49,6 +49,7 @@ final class AudioEngine {
     
     var processingEnabled = true {
         didSet {
+            viperBridge.setProcessingEnabled(processingEnabled)
             guard isRunning, processingEnabled != oldValue else { return }
             if processingEnabled {
                 userBypassedViPERRouting = false

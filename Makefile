@@ -18,7 +18,7 @@ PKG_OUT    := build/ViPER4Mac.pkg
 VERSION    := 1.0.0
 DRIVER_VERSION := 1.0.0
 
-.PHONY: all app driver build fix-plist resign install uninstall clean package release-artifacts
+.PHONY: all app driver build fix-plist resign install uninstall clean test package release-artifacts
 
 all: build
 
@@ -100,6 +100,19 @@ uninstall:
 clean:
 	rm -rf build
 
+# Portable audio-format and shared-ring regression tests.
+test:
+	mkdir -p build/tests
+	$(CXX) -std=c++17 -Wall -Wextra -Werror -I . \
+		-fsyntax-only tests/shared_ring_header_test.cpp
+	$(CC) -std=c11 -Wall -Wextra -Werror \
+		-I ViPERDriver/Connection \
+		tests/audio_primitives_test.c \
+		ViPERDriver/Connection/ViPERSharedRingAtomics.c \
+		ViPERDriver/Connection/ViPERAudioMath.c \
+		-lm -o build/tests/audio-primitives-test
+	build/tests/audio-primitives-test
+
 # ── Package ───────────────────────────────────────────────────────
 package: build
 	@echo "Building installer package..."
@@ -118,16 +131,19 @@ package: build
 		--scripts $(PKG_DIR)/scripts \
 		--identifier com.viper4mac.pkg \
 		--version $(VERSION) \
+		--ownership recommended \
 		--install-location / \
 		$(PKG_DIR)/ViPER4Mac-component.pkg
+	sed 's/version="1.0.0"/version="$(VERSION)"/g' \
+		installer/Distribution.xml > $(PKG_DIR)/Distribution.xml
 	productbuild \
-		--distribution installer/Distribution.xml \
+		--distribution $(PKG_DIR)/Distribution.xml \
 		--package-path $(PKG_DIR) \
 		--resources installer \
 		$(PKG_OUT)
 	@echo "Package: $(PKG_OUT)"
 
 # Generate a distributable package and its SHA-256 checksum.
-release-artifacts: package
+release-artifacts: test package
 	shasum -a 256 "$(PKG_OUT)" > "$(PKG_OUT).sha256"
 	@echo "Checksum: $(PKG_OUT).sha256"

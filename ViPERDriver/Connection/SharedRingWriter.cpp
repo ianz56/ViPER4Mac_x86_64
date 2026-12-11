@@ -106,13 +106,16 @@ void SharedRingWriter::write(const void *bytes, uint32_t bytesCount) {
     const float *src = static_cast<const float *>(bytes);
     uint32_t sampleCount = bytesCount / sizeof(float);
     if (sampleCount == 0) return;
+    if (sampleCount % VIPER_SHM_CHANNELS != 0) {
+        LOG_WARN("SHM", "Discarding unaligned audio block: samples=%u", sampleCount);
+        return;
+    }
 
-    uint64_t wp = viper_shm_load_write_pos(ring_);
-    uint64_t rp = viper_shm_load_read_pos(ring_);
-    uint64_t used = (wp >= rp) ? (wp - rp) : (VIPER_SHM_RING_SAMPLES - rp + wp);
-    uint64_t available = VIPER_SHM_RING_SAMPLES - used - 1;
-
-    if (sampleCount > available) {
+    uint32_t frameCount = sampleCount / VIPER_SHM_CHANNELS;
+    if (viper_shm_write_frames(ring_, src, frameCount) != frameCount) {
+        uint64_t wp = viper_shm_load_write_pos(ring_);
+        uint64_t rp = viper_shm_load_read_pos(ring_);
+        uint64_t available = viper_shm_available_write_samples(wp, rp);
         uint64_t count = ++overflowCount_;
         if (count <= 3 || count % 1000 == 0) {
             LOG_WARN(
@@ -121,26 +124,13 @@ void SharedRingWriter::write(const void *bytes, uint32_t bytesCount) {
                 count,
                 sampleCount,
                 available,
-                used,
+                viper_shm_used_samples(wp, rp),
                 wp,
                 rp
             );
         }
         return;
     }
-
-    // Re-check readPos before committing — reader may have advanced since snapshot
-    rp = viper_shm_load_read_pos(ring_);
-    used = (wp >= rp) ? (wp - rp) : (VIPER_SHM_RING_SAMPLES - rp + wp);
-    available = VIPER_SHM_RING_SAMPLES - used - 1;
-    if (sampleCount > available) {
-        return;
-    }
-
-    for (uint32_t i = 0; i < sampleCount; i++) {
-        ring_->samples[(wp + i) % VIPER_SHM_RING_SAMPLES] = src[i];
-    }
-    viper_shm_store_write_pos(ring_, (wp + sampleCount) % VIPER_SHM_RING_SAMPLES);
 }
 
 void SharedRingWriter::drain() {

@@ -6,5 +6,6 @@
 #import "ViPERBridge.h"
 #import "ViPERSharedRing.h"
 #import "ViPERSharedRingAtomics.h"
+#import "ViPERAudioMath.h"
 
 #endif
