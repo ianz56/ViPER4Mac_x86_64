@@ -106,11 +106,10 @@ SignalStats runPipeline(
         if (enableLimiter) {
             outL = limiterL.Process(outL);
             (void)limiterR.Process(static_cast<float>(dsR));
-            const double absIn = std::abs(dsL);
-            if (i >= 256 && absIn > 1e-6) {
-                // Estimate effective limiter gain from delayed lookahead output vs input.
-                const double delayedIn = std::abs(buffer[2 * (i - 256)]);
-                if (delayedIn > 1e-4) {
+            // SoftwareLimiter reads arr256[(wi + 1) % 256] after writing wi, delaying by 255 samples.
+            if (i >= 255) {
+                const double delayedIn = std::abs(buffer[2 * (i - 255)]);
+                if (delayedIn > 0.05) {
                     const double instGain = std::min(1.0, std::abs(outL) / delayedIn);
                     minGain = std::min(minGain, instGain);
                     sumGain += instGain;
