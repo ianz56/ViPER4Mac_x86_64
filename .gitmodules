@@ -1,6 +1,6 @@
 [submodule "ViPERDSP"]
 	path = ViPERDSP
-	url = https://github.com/likelikeslike/ViPERDSP.git
+	url = https://github.com/ianz56/ViPERDSP.git
 [submodule "Vendor/TPCircularBuffer"]
 	path = Vendor/TPCircularBuffer
 	url = https://github.com/michaeltyson/TPCircularBuffer.git

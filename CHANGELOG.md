@@ -27,9 +27,13 @@
   SHA-256 checksum alongside the installer. Add Intel macOS CI and tag-triggered
   hardware-validation prerelease workflows with bundle architecture and package-payload
   checks.
-- Pin `ViPERDSP` to the upstream `v1` commit (`29226d78e8198e5c05623f10e9701ebb0794126f`)
-  with a pre-allocated buffer adapter in `ViPERBridge`, build `libASPL` in `Makefile` for
-  clean CI builds, and align `installer/Distribution.xml` to macOS 15.7.
+- Pin `ViPERDSP` to `ianz56/ViPERDSP` (`bb9ff3caa806b888a1f34ffebac0b6bb5bf96f9c`),
+  which builds on `29226d78e8198e5c05623f10e9701ebb0794126f` with the backported
+  256-sample lookahead `SoftwareLimiter` invariant, `80 ms` runtime sample-rate-aware
+  release, `0.35 ms` lookahead attack ramp, and sample-rate propagation from `ViPER`.
+- Add a pre-allocated buffer adapter in `ViPERBridge`, build `libASPL` in `Makefile` for
+  clean CI builds, align `installer/Distribution.xml` to macOS 15.7, and align
+  `ViPERState` Dynamic System defaults and atomic coefficient dispatch.
 
 Playback pitch, continuity, effects, and Tahoe compatibility still require validation on
 physical Intel Macs. This changelog does not claim that those behaviors have been verified.
