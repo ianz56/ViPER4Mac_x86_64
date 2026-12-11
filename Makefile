@@ -117,6 +117,16 @@ test:
 		ViPERDriver/Connection/ViPERAudioMath.c \
 		-lm -o build/tests/audio-primitives-test
 	build/tests/audio-primitives-test
+	$(CXX) -std=c++17 -Wall -Wextra -Wno-unused-parameter \
+		-I ViPERDSP -I ViPERDSP/include \
+		tests/dynamic_system_pumping_test.cpp \
+		ViPERDSP/viper/effects/DynamicSystem.cpp \
+		ViPERDSP/viper/effects/SoftwareLimiter.cpp \
+		ViPERDSP/viper/utils/DynamicBass.cpp \
+		ViPERDSP/viper/utils/PolesFilter.cpp \
+		ViPERDSP/viper/utils/Biquad.cpp \
+		-lm -o build/tests/dynamic-system-pumping-test
+	build/tests/dynamic-system-pumping-test
 
 # ── Package ───────────────────────────────────────────────────────
 package: build

@@ -347,12 +347,18 @@ extension ViPERState {
         let url = ProfileFileManager.shared.fileURL(name: "\(name).json", type: .dynSysPreset)
         guard let data = try? Data(contentsOf: url),
               let preset = try? JSONDecoder().decode(DynSysPreset.self, from: data) else { return }
+        let wasSuppressed = suppressDispatch
+        suppressDispatch = true
         dsXLow = preset.xLow
         dsXHigh = preset.xHigh
         dsYLow = preset.yLow
         dsYHigh = preset.yHigh
         dsSideGainLow = preset.sideGainLow
         dsSideGainHigh = preset.sideGainHigh
+        suppressDispatch = wasSuppressed
+        if !wasSuppressed {
+            sendDynamicSystemCoefficients()
+        }
     }
     
     func deleteDsPreset(name: String) {

@@ -207,17 +207,41 @@ extension ViPERState {
         }
     }
     
+    /// Sends all Dynamic System filter coefficients atomically without transient mismatched pairs.
+    func sendDynamicSystemCoefficients() {
+        guard fxType == activeDeviceType else { return }
+        let spk = isActiveSpk
+        send(
+            spk ? Param.SPK_DYNAMIC_SYSTEM_X_COEFFICIENTS : Param.HP_DYNAMIC_SYSTEM_X_COEFFICIENTS,
+            dsXLow, dsXHigh
+        )
+        send(
+            spk ? Param.SPK_DYNAMIC_SYSTEM_Y_COEFFICIENTS : Param.HP_DYNAMIC_SYSTEM_Y_COEFFICIENTS,
+            dsYLow, dsYHigh
+        )
+        send(
+            spk ? Param.SPK_DYNAMIC_SYSTEM_SIDE_GAIN : Param.HP_DYNAMIC_SYSTEM_SIDE_GAIN,
+            dsSideGainLow, dsSideGainHigh
+        )
+    }
+
     /// Parses and applies a Dynamic System device preset from the coeffs table
     func applyDynamicSystemDevice(_ index: Int) {
         guard index >= 0 && index < ViPERState.dynamicSystemDevices.count else { return }
         let coeffs = ViPERState.dynamicSystemDevices[index].coeffs
         let parts = coeffs.split(separator: ";").compactMap { Int($0) }
         guard parts.count >= 6 else { return }
+        let wasSuppressed = suppressDispatch
+        suppressDispatch = true
         dsXLow = parts[0]
         dsXHigh = parts[1]
         dsYLow = parts[2]
         dsYHigh = parts[3]
         dsSideGainLow = parts[4]
         dsSideGainHigh = parts[5]
+        suppressDispatch = wasSuppressed
+        if !wasSuppressed {
+            sendDynamicSystemCoefficients()
+        }
     }
 }

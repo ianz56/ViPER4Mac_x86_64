@@ -122,7 +122,10 @@ constexpr size_t kInitialProcessBufferSamples = 16384 * 2;
 
 - (void)setSamplingRate:(uint32_t)rate {
   os_unfair_lock_lock(&_lock);
-  _engine.SetSamplingRate(rate);
+  if (_engine.GetSamplingRate() != rate) {
+    _engine.SetSamplingRate(rate);
+    _engine.resetAllEffects();
+  }
   os_unfair_lock_unlock(&_lock);
 }
 

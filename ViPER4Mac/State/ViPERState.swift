@@ -87,7 +87,7 @@ final class ViPERState: ObservableObject {
     @Published var reverberationDrySignal: Int = 50
     
     @Published var dynamicSystemEnabled = false
-    @Published var dynamicSystemDevice: Int = 0
+    @Published var dynamicSystemDevice: Int = 4
     @Published var dynamicSystemStrength: Int = 50
     @Published var dsXLow: Int = 100
     @Published var dsXHigh: Int = 5600
