@@ -30,13 +30,25 @@ target Mac; builds and source inspection alone cannot establish real-time audio 
 
 ## Support and requirements
 
-- Intel Mac (`x86_64`)
-- The app target is configured for macOS 15.6, and both the driver target and installer
-  manifest require macOS 15.7 or later.
-- macOS Sequoia 15.7.4 has been reported as tested by the project. macOS Tahoe 26 and
-  playback quality on specific hardware have not been independently validated.
-- Xcode and the Xcode command-line tools are required to build. The virtual driver is an
-  AudioServerPlugIn installed in `/Library/Audio/Plug-Ins/HAL`.
+- **Architecture:** Intel Mac (`x86_64`) only (not an Apple Silicon universal binary).
+- **Minimum OS:** The app target is configured for macOS 15.6, and both the driver target
+  and installer manifest (`installer/Distribution.xml`) enforce **macOS 15.7 or later**.
+- **Tested configuration:**
+  - Realme Book Prime Hackintosh (Intel Core i5-11320H, `x86_64`, SMBIOS `MacBookPro16,2`)
+    running **macOS Tahoe 26.7.3 (`25G342`)**.
+  - Physical outputs on tested machine: **Built-in Output** (Built-in, 2 ch, 44.1 kHz) and
+    **G435 Wireless Gaming Headset** (Logitech USB, 2 ch, 48 kHz).
+  - Physical listening confirmed substantially reduced kick-induced pumping with Dynamic
+    System enabled while preserving Dynamic System bass character. Brief broadband gain
+    reduction can still occur during strong kick transients when peaks exceed `0 dBFS`.
+  - macOS Sequoia 15.7.4 was reported as tested by the original upstream fork.
+- **Known hardware and distribution limitations:**
+  - Other Intel Mac models, non-stereo/multi-channel outputs, and macOS versions earlier
+    than 15.7 have not been independently validated.
+  - Binaries and the `.pkg` installer use **ad-hoc code signing only** and are **not**
+    Developer ID signed or notarized; macOS Gatekeeper may block installation until approved.
+- **Build prerequisites:** Xcode and Xcode command-line tools (plus CMake for `libASPL`).
+  The virtual driver is an `AudioServerPlugIn` installed in `/Library/Audio/Plug-Ins/HAL`.
 
 The virtual driver advertises 44.1, 48, 88.2, and 96 kHz. ViPER4Mac attempts to synchronize
 the virtual stream with the selected physical output; when the stream formats remain at
@@ -47,10 +59,12 @@ not need to be forced to a single system-wide rate.
 
 ### Package Installer
 
-Download the `ViPER4Mac.pkg` installer from the
-[releases page](https://github.com/ianz56/ViPER4Mac_x86_64/releases), double-click it, and
-follow the prompts. The driver uses ad-hoc code signing; the installer is not Developer ID
-signed or notarized, so macOS Gatekeeper may block it.
+Download `ViPER4Mac.pkg` and `ViPER4Mac.pkg.sha256` from the
+[releases page](https://github.com/ianz56/ViPER4Mac_x86_64/releases), verify the checksum
+(`shasum -a 256 -c ViPER4Mac.pkg.sha256`), then open the installer and follow the
+prompts. Because the app, driver, and `.pkg` installer use ad-hoc signing only and are not
+Developer ID signed or notarized, macOS Gatekeeper may block the installer until allowed
+in Privacy & Security.
 
 ### From source
 
@@ -142,14 +156,15 @@ artifact. `make test` runs portable C tests for 44.1/48 kHz converter frame requ
 invalid rates, shared-ring wraparound, full-buffer accounting, partial reads, and
 starvation. These tests do not replace the macOS/CoreAudio build or hardware validation.
 The GitHub Actions workflows target GitHub's Intel `macos-15-intel` runner, verify the
-submodule gitlinks (including the `ViPERDSP` `v1` pin), and build/package artifacts; tag
-builds are prepared as hardware-validation prereleases only after the workflow checks
-pass. Packages are not notarized unless a release process signs and notarizes them
-separately.
+submodule gitlinks (including the `ianz56/ViPERDSP` `v1-limiter-opt` pin), run
+`make test` (including the offline Dynamic System and `SoftwareLimiter` regression suite),
+and build/validate `ViPER4Mac.pkg` and `ViPER4Mac.pkg.sha256`. Tagged `vX.Y.Z` builds
+publish stable releases (`vX.Y.Z-*` tags publish prereleases) only after all checks pass.
+Packages are ad-hoc signed only and are not Developer ID signed or notarized.
 
 ## Credits
 
 - **ViPER4Android** by Zhuhang and ViPER520
-- **ViPERDSP** reverse engineering by Martmists, Iscel, and likelikeslike ([ViPERDSP](https://github.com/likelikeslike/ViPERDSP))
+- **ViPERDSP** reverse engineering by Martmists, Iscel, and likelikeslike ([upstream](https://github.com/likelikeslike/ViPERDSP), maintained `v1-limiter-opt` fork at [ianz56/ViPERDSP](https://github.com/ianz56/ViPERDSP))
 - **libASPL** by [gavv](https://github.com/gavv/libASPL)
 - **TPCircularBuffer** by [Michael Tyson](https://github.com/michaeltyson/TPCircularBuffer)

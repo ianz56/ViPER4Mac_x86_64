@@ -1,4 +1,4 @@
-name: Intel macOS prerelease
+name: Intel macOS release
 
 on:
   push:
@@ -52,7 +52,7 @@ jobs:
           make clean
           make release-artifacts VERSION="$version" DRIVER_VERSION="$version"
 
-      - name: Validate package contents and Intel architecture
+      - name: Validate package contents, minimum OS, checksum, and Intel architecture
         shell: bash
         run: |
           set -euo pipefail
@@ -72,31 +72,68 @@ jobs:
           pkgutil --payload-files build/pkg/ViPER4Mac-component.pkg > build/pkg/payload-files.txt
           grep -F 'Applications/ViPER4Mac.app/' build/pkg/payload-files.txt
           grep -F 'Library/Audio/Plug-Ins/HAL/ViPER4Mac.driver/' build/pkg/payload-files.txt
+          rm -rf build/pkg/expanded
+          pkgutil --expand build/ViPER4Mac.pkg build/pkg/expanded
+          grep -F '<os-version min="15.7"' build/pkg/expanded/Distribution
           test -s build/ViPER4Mac.pkg
           test -s build/ViPER4Mac.pkg.sha256
+          shasum -a 256 -c build/ViPER4Mac.pkg.sha256
+          cat build/ViPER4Mac.pkg.sha256
 
       - name: Prepare release notes
         shell: bash
         run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          version="${tag#v}"
+          notes_body="$(awk -v tag="$tag" -v ver="$version" '
+            /^## / {
+              if (in_sec) exit
+              if ($0 ~ "^## " tag "([[:space:]]|$)" || $0 ~ "^## " ver "([[:space:]]|$)") {
+                in_sec=1
+                next
+              }
+            }
+            in_sec { print }
+          ' CHANGELOG.md)"
+          if [[ -z "${notes_body//[[:space:]]/}" ]]; then
+            notes_body="$(awk '/^## Unreleased/{show=1; next} /^## /{show=0} show' CHANGELOG.md)"
+          fi
           {
-            printf 'Hardware-validation prerelease for Intel macOS. Physical playback, device switching, and DSP effects still require testing on the target Mac.\n\n'
-            printf '### Changes\n\n'
-            awk '/^## Unreleased/{show=1; next} /^## /{show=0} show' CHANGELOG.md
-            printf '\n### Installation and limitations\n\n'
+            if [[ "$version" == *-* ]]; then
+              printf 'Hardware-validation prerelease for Intel macOS (`x86_64`).\n\n'
+            else
+              printf 'Official stable release for Intel (`x86_64`) Macs running macOS 15.7 or later.\n\n'
+            fi
+            printf '### Changes\n\n%s\n\n' "$notes_body"
+            printf '### Installation and limitations\n\n'
             printf '%s\n' \
-              '- Requires an Intel Mac running macOS 15.7 or later.' \
-              '- The installer is not Developer ID signed or notarized; Gatekeeper may block it.' \
-              '- Verify `ViPER4Mac.pkg.sha256` before installation.' \
-              '- Review the README for install, removal, diagnostics, and physical validation instructions.'
+              '- Target architecture: Intel `x86_64` only (not an Apple Silicon universal binary).' \
+              '- Minimum OS: macOS 15.7 or later (enforced by the driver target and installer package).' \
+              '- Physically tested on Realme Book Prime Hackintosh (Intel Core i5-11320H, `MacBookPro16,2`, macOS Tahoe `26.7.3` build `25G342`) using `Built-in Output` (44.1 kHz) and `G435 Wireless Gaming Headset` (USB, 48 kHz).' \
+              '- Dynamic System bass character and lookahead `SoftwareLimiter` release optimization substantially reduce kick-induced pumping; brief broadband gain reduction can still occur during strong kick transients when peaks exceed `0 dBFS`.' \
+              '- Other Intel Mac hardware models, multi-channel outputs, and macOS versions earlier than 15.7 have not been independently validated.' \
+              '- The app, driver, and `.pkg` installer use ad-hoc signing only and are **not** Developer ID signed or notarized; macOS Gatekeeper may require explicit approval.' \
+              '- Verify `ViPER4Mac.pkg.sha256` before installation (`shasum -a 256 -c ViPER4Mac.pkg.sha256`).'
           } > build/release-notes.md
 
-      - name: Publish hardware-validation prerelease
+      - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" \
-            build/ViPER4Mac.pkg \
-            build/ViPER4Mac.pkg.sha256 \
-            --title "ViPER4Mac $GITHUB_REF_NAME - Hardware-validation prerelease" \
-            --notes-file build/release-notes.md \
-            --prerelease
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          if [[ "$version" == *-* ]]; then
+            gh release create "$GITHUB_REF_NAME" \
+              build/ViPER4Mac.pkg \
+              build/ViPER4Mac.pkg.sha256 \
+              --title "ViPER4Mac $GITHUB_REF_NAME - Hardware-validation prerelease" \
+              --notes-file build/release-notes.md \
+              --prerelease
+          else
+            gh release create "$GITHUB_REF_NAME" \
+              build/ViPER4Mac.pkg \
+              build/ViPER4Mac.pkg.sha256 \
+              --title "ViPER4Mac $GITHUB_REF_NAME" \
+              --notes-file build/release-notes.md
+          fi

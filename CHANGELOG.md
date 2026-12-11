@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.0.0 - 2026-12-11
 
 - Synchronize the virtual device's nominal sample rate with its stream physical and
   virtual formats, and advertise the supported 44.1, 48, 88.2, and 96 kHz stream formats.
@@ -23,17 +23,27 @@
   capacity, partial reads, and starvation.
 - Correct the virtual driver's initial timestamp period and remove unused PLL state that
   did not perform clock-drift correction.
-- Add a macOS audio diagnostics collector and a release-artifact target that generates a
-  SHA-256 checksum alongside the installer. Add Intel macOS CI and tag-triggered
-  hardware-validation prerelease workflows with bundle architecture and package-payload
-  checks.
 - Pin `ViPERDSP` to `ianz56/ViPERDSP` (`bb9ff3caa806b888a1f34ffebac0b6bb5bf96f9c`),
   which builds on `29226d78e8198e5c05623f10e9701ebb0794126f` with the backported
   256-sample lookahead `SoftwareLimiter` invariant, `80 ms` runtime sample-rate-aware
-  release, `0.35 ms` lookahead attack ramp, and sample-rate propagation from `ViPER`.
-- Add a pre-allocated buffer adapter in `ViPERBridge`, build `libASPL` in `Makefile` for
-  clean CI builds, align `installer/Distribution.xml` to macOS 15.7, and align
-  `ViPERState` Dynamic System defaults and atomic coefficient dispatch.
+  release across `44.1/48/88.2/96 kHz`, `0.35 ms` lookahead attack ramp, and sample-rate
+  propagation from `ViPER`.
+- Add a pre-allocated buffer adapter in `ViPERBridge`, propagate sample-rate changes to
+  effects on device changes, build `libASPL` in `Makefile` for clean CI builds, align
+  `installer/Distribution.xml` to macOS `15.7`, align `ViPERState` Dynamic System defaults
+  and atomic coefficient dispatch, and add offline Dynamic System / `SoftwareLimiter`
+  regression tests.
+- Add a macOS audio diagnostics collector and GitHub Actions `macos-15-intel` CI and
+  release workflows with bundle architecture, minimum OS, payload, and SHA-256 checks.
 
-Playback pitch, continuity, effects, and Tahoe compatibility still require validation on
-physical Intel Macs. This changelog does not claim that those behaviors have been verified.
+### Hardware validation and known limitations
+
+- Physically tested on a Realme Book Prime Hackintosh (Intel Core i5-11320H, `x86_64`,
+  `MacBookPro16,2`) running macOS Tahoe `26.7.3` (`25G342`) with `Built-in Output`
+  (44.1 kHz, 2 ch) and `G435 Wireless Gaming Headset` (USB, 48 kHz, 2 ch).
+- Physical listening confirmed substantially reduced kick-induced pumping while
+  preserving Dynamic System bass character; brief broadband gain reduction still occurs
+  during strong kick transients when `Dynamic System` drives peaks above `0 dBFS`.
+- Other Intel Mac hardware models, multi-channel output setups, and macOS versions earlier
+  than 15.7 have not been independently tested. The installer and binaries are ad-hoc
+  signed only (not Developer ID signed or notarized).
