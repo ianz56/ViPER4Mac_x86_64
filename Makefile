@@ -18,7 +18,7 @@ PKG_OUT    := build/ViPER4Mac.pkg
 VERSION    := 1.0.0
 DRIVER_VERSION := 1.0.0
 
-.PHONY: all app driver build fix-plist resign install uninstall clean package
+.PHONY: all app driver build fix-plist resign install uninstall clean package release-artifacts
 
 all: build
 
@@ -126,3 +126,8 @@ package: build
 		--resources installer \
 		$(PKG_OUT)
 	@echo "Package: $(PKG_OUT)"
+
+# Generate a distributable package and its SHA-256 checksum.
+release-artifacts: package
+	shasum -a 256 "$(PKG_OUT)" > "$(PKG_OUT).sha256"
+	@echo "Checksum: $(PKG_OUT).sha256"
